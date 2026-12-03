@@ -20,10 +20,8 @@
         <ImageView
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_network_chip"
             android:contentDescription="@null"
-            android:padding="9dp"
-            android:src="@drawable/ic_scissors" />
+            android:src="@drawable/ic_home_color_screenshot" />
 
         <TextView
             android:layout_width="0dp"

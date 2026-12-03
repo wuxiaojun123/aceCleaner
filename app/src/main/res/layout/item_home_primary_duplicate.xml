@@ -26,7 +26,7 @@
             android:layout_height="40dp"
             android:layout_marginTop="6dp"
             android:contentDescription="@null"
-            android:src="@drawable/icon_duplicate_photo_cleaner_blue" />
+            android:src="@drawable/ic_home_color_duplicate" />
 
         <TextView
             android:layout_width="match_parent"

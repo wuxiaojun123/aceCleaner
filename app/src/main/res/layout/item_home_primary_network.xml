@@ -24,7 +24,7 @@
             android:layout_gravity="left"
             android:layout_marginLeft="5dp"
             android:text="@string/network_speed_placeholder"
-            android:textColor="#FF5C82B2"
+            android:textColor="@color/white"
             android:textSize="9sp"
             android:textStyle="bold" />
 
@@ -33,7 +33,7 @@
             android:layout_height="40dp"
             android:layout_marginTop="6dp"
             android:contentDescription="@null"
-            android:src="@drawable/icon_main_network_traffic" />
+            android:src="@drawable/ic_home_color_network" />
 
         <TextView
             android:layout_width="match_parent"

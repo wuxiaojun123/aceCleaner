@@ -16,7 +16,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:contentDescription="@null"
-        android:src="@drawable/icon_duplicate_photo_cleaner_blue" />
+        android:src="@drawable/ic_home_color_duplicate" />
 
     <TextView
         android:layout_width="0dp"
@@ -32,7 +32,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/more_indicator"
-        android:textColor="#FFE7EDFE"
+        android:textColor="@color/color_FF414141"
         android:textSize="28sp"
         android:textStyle="bold" />
 </LinearLayout>

@@ -449,4 +449,5 @@
     <string name="string_photo_select">फ़ोटो चुनें</string>
     <string name="string_photo_deselect">फ़ोटो का चयन हटाएँ</string>
     <string name="string_photo_load_failed">फ़ोटो लोड नहीं हो सकी</string>
+    <string name="string_home_used_memory">इस्तेमाल की गई मेमोरी</string>
 </resources>

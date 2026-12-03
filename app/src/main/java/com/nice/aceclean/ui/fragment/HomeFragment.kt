@@ -1,9 +1,16 @@
 package com.nice.aceclean.ui.fragment
 
+import android.animation.Keyframe
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
 import android.provider.Settings
 import android.view.View
+import android.view.animation.LinearInterpolator
+import android.view.animation.PathInterpolator
 import androidx.core.view.doOnLayout
 import androidx.core.view.ViewCompat
 import androidx.core.widget.NestedScrollView
@@ -34,8 +41,49 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
 
     private var syncingNotificationSwitch = false
     private var renderedDay: String? = null
+    private val animationVisibleRect = Rect()
+    private var ringBackAnimator: android.animation.ObjectAnimator? = null
+    private var ringFrontAnimator: android.animation.ObjectAnimator? = null
+    private var notificationTipAnimator: ObjectAnimator? = null
 
     override fun initViews() {
+        notificationTipAnimator = createNotificationTipAnimator(binding.notificationTipIcon)
+        ringBackAnimator = android.animation.ObjectAnimator.ofFloat(binding.homeRingBack, View.ROTATION, 0f, -360f).apply {
+            duration = 4000L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+        }
+        ringFrontAnimator = android.animation.ObjectAnimator.ofFloat(binding.homeRingFront, View.ROTATION, 0f, 360f).apply {
+            duration = 6000L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+        }
+        viewLifecycleOwner.lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) {
+                ringBackAnimator?.cancel()
+                ringFrontAnimator?.cancel()
+                notificationTipAnimator?.cancel()
+                ringBackAnimator = null
+                ringFrontAnimator = null
+                notificationTipAnimator = null
+            }
+        })
+        binding.homeCenterContent.setTrackedClickListener(EventUtils.CLICK_HOME_CLEANUP) {
+            (activity as? MainActivity)?.openCleanUp()
+        }
+        binding.homeBallAnimation.apply {
+            repeatCount = com.airbnb.lottie.LottieDrawable.INFINITE
+            setFailureListener { error ->
+                com.nice.aceclean.util.LogUtils.e(
+                    tag = "HomeFragment", msg = "Home animation load failed", throwable = error,
+                )
+                setImageResource(R.drawable.bg_home_gauge_outer)
+            }
+            setAnimation("home_reference_ball.json")
+        }
+        binding.storagePercentage.setTrackedClickListener(EventUtils.CLICK_HOME_CLEANUP) {
+            (activity as? MainActivity)?.openCleanUp()
+        }
         setupPinnedTopBar()
         binding.cleanUpButton.setTrackedClickListener(EventUtils.CLICK_HOME_CLEANUP) {
             (activity as? MainActivity)?.openCleanUp()
@@ -105,10 +153,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
         binding.homeScrollView.setOnScrollChangeListener(
             NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
                 updatePinnedTopBar(scrollY)
+                updateHomeAnimation()
             },
         )
         binding.homeScrollView.doOnLayout {
             updatePinnedTopBar(binding.homeScrollView.scrollY)
+            updateHomeAnimation()
         }
     }
 
@@ -127,13 +177,103 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
 
     override fun onResume() {
         super.onResume()
-        if (hasViewBinding) renderDeviceState()
+        if (hasViewBinding) {
+            renderDeviceState()
+            binding.homeScrollView.doOnLayout { updateHomeAnimation() }
+        }
+    }
+
+    override fun onPause() {
+        ringBackAnimator?.pause()
+        ringFrontAnimator?.pause()
+        if (hasViewBinding) {
+            binding.homeBallAnimation.pauseAnimation()
+            stopNotificationTipAnimation()
+        }
+        super.onPause()
+    }
+
+    private fun updateHomeAnimation() {
+        if (!hasViewBinding) return
+        val animation = binding.homeBallAnimation
+        val enabled = Settings.Global.getFloat(
+            requireContext().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) > 0f
+        val tipIcon = binding.notificationTipIcon
+        if (enabled && isResumed && tipIcon.isShown &&
+            tipIcon.getGlobalVisibleRect(animationVisibleRect)
+        ) {
+            notificationTipAnimator?.let { animator ->
+                if (!animator.isStarted) {
+                    tipIcon.pivotX = tipIcon.width * 0.5f
+                    tipIcon.pivotY = tipIcon.height * 0.18f
+                    animator.start()
+                }
+            }
+        } else {
+            stopNotificationTipAnimation()
+        }
+        val visible = isResumed && binding.homeAnimationContainer.getGlobalVisibleRect(animationVisibleRect)
+        listOfNotNull(ringBackAnimator, ringFrontAnimator).forEach { animator ->
+            if (visible && enabled) {
+                if (!animator.isStarted) animator.start() else animator.resume()
+            } else {
+                animator.pause()
+            }
+        }
+        if (visible && enabled) {
+            if (!animation.isAnimating) animation.resumeAnimation()
+        } else {
+            animation.pauseAnimation()
+            if (!enabled) animation.progress = 0f
+        }
+    }
+
+    private fun createNotificationTipAnimator(icon: View): ObjectAnimator {
+        val easing = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+        // Four quick swings, a slower return to rest, then a 1,500 ms hold.
+        val rotation = PropertyValuesHolder.ofKeyframe(
+            View.ROTATION,
+            Keyframe.ofFloat(0f, 0f),
+            Keyframe.ofFloat(80f / NOTIFICATION_TIP_CYCLE_MS, -14f).apply { interpolator = easing },
+            Keyframe.ofFloat(160f / NOTIFICATION_TIP_CYCLE_MS, 12f).apply { interpolator = easing },
+            Keyframe.ofFloat(240f / NOTIFICATION_TIP_CYCLE_MS, -9f).apply { interpolator = easing },
+            Keyframe.ofFloat(320f / NOTIFICATION_TIP_CYCLE_MS, 6f).apply { interpolator = easing },
+            Keyframe.ofFloat(440f / NOTIFICATION_TIP_CYCLE_MS, 0f).apply { interpolator = easing },
+            Keyframe.ofFloat(1f, 0f),
+        )
+        return ObjectAnimator.ofPropertyValuesHolder(icon, rotation).apply {
+            duration = NOTIFICATION_TIP_CYCLE_MS
+            interpolator = LinearInterpolator()
+            repeatCount = ValueAnimator.INFINITE
+        }
+    }
+
+    private fun stopNotificationTipAnimation() {
+        notificationTipAnimator?.cancel()
+        binding.notificationTipIcon.rotation = 0f
     }
 
     private fun renderDeviceState() {
         val storage = DeviceStats.storageSnapshot(requireContext())
+        val memory = android.app.ActivityManager.MemoryInfo()
+        (requireContext().getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(memory)
+        val memoryPercent = if (memory.totalMem > 0) ((memory.totalMem - memory.availMem) * 100 / memory.totalMem).toInt() else 0
+        binding.homeRingBack.setImageResource(when {
+            memoryPercent < 50 -> R.drawable.home_reference_4
+            memoryPercent < 80 -> R.drawable.home_reference_5
+            else -> R.drawable.home_reference_6
+        })
+        binding.homeRingFront.setImageResource(when {
+            memoryPercent < 50 -> R.drawable.home_reference_7
+            memoryPercent < 80 -> R.drawable.home_reference_8
+            else -> R.drawable.home_reference_9
+        })
         binding.storagePercentage.text =
-            getString(R.string.percentage_value, storage.usedPercent)
+            android.text.SpannableString(getString(R.string.percentage_value, memoryPercent)).apply {
+                val percentIndex = indexOf('%')
+                if (percentIndex >= 0) setSpan(android.text.style.RelativeSizeSpan(0.5f), percentIndex, percentIndex + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         binding.storageUsage.text = getString(
             R.string.storage_usage_value,
             DeviceStats.formatBytes(requireContext(), storage.usedBytes),
@@ -206,6 +346,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
     }
 
     private companion object {
+        const val NOTIFICATION_TIP_CYCLE_MS = 1_940L
         const val NETWORK_SAMPLE_INTERVAL_MS = 1_000L
     }
 }

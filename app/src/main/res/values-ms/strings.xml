@@ -449,4 +449,5 @@
     <string name="string_photo_select">Pilih foto</string>
     <string name="string_photo_deselect">Nyahpilih foto</string>
     <string name="string_photo_load_failed">Foto tidak dapat dimuatkan</string>
+    <string name="string_home_used_memory">Memori digunakan</string>
 </resources>

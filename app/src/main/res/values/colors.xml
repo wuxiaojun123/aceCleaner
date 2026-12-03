@@ -7,6 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="color_FF245AC1">#FF245AC1</color>
+    <color name="color_FF414141">#FF414141</color>
     <color name="home_text">#16242E</color>
     <color name="home_settings_icon">#587283</color>
     <color name="language_row_bg">#FFFFFFFF</color>

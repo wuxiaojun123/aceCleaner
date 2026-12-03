@@ -23,7 +23,7 @@
         android:layout_height="40dp"
         android:layout_marginTop="6dp"
         android:contentDescription="@null"
-        android:src="@drawable/icon_notification" />
+        android:src="@drawable/ic_home_color_bell" />
 
     <TextView
         android:layout_width="match_parent"

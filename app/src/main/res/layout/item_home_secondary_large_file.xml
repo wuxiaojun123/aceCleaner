@@ -20,7 +20,7 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:contentDescription="@null"
-            android:src="@drawable/icon_large_files_finish" />
+            android:src="@drawable/ic_home_color_folder" />
 
         <TextView
             android:layout_width="0dp"
