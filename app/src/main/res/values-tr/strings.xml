@@ -37,6 +37,7 @@
     <string name="network_test">Ağ Testi</string>
     <string name="feature_coming_soon">Bu özellik yakında kullanıma sunulacak</string>
     <string name="settings">Ayarlar</string>
+    <string name="settings_version">Sürüm</string>
     <string name="notification_battery">Pil</string>
     <string name="notification_clean_up">Temizle</string>
     <string name="clean_cache_now">Önbelleği Şimdi Temizle</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Fotoğraf seçimini kaldır</string>
     <string name="string_photo_load_failed">Fotoğraf yüklenemedi</string>
     <string name="string_home_used_memory">Kullanılan bellek</string>
+    <string name="string_home_notification_prompt_title">Bildirimleri aç</string>
+    <string name="string_home_notification_prompt_message">%1$s uygulamasının sana hatırlatma göndermesine izin ver</string>
+    <string name="string_home_notification_prompt_enable">Şimdi aç</string>
+    <string name="string_home_notification_example_photos">🧹 Yer açmak için 1,2 GB gereksiz fotoğrafı sil</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 RAM kullanımı %80. Şimdi temizle</string>
+    <string name="string_home_notification_example_junk">🚀 1,35 GB gereksiz dosya birikti. Şimdi temizle</string>
 </resources>

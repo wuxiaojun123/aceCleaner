@@ -38,6 +38,9 @@ interface PushTemplate {
 
 enum class PushStyle { DEFAULT, CALENDAR, WEATHER, NEWS }
 
+/** Outcome of the explicit debug notification entry. */
+enum class PushTestNotificationResult { POSTED, BLOCKED, FAILED, NOT_INITIALIZED }
+
 data class PushContent(
     val title: String,
     val body: String,

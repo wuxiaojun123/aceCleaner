@@ -37,6 +37,7 @@
     <string name="network_test">Tes Jaringan</string>
     <string name="feature_coming_soon">Fitur ini segera hadir</string>
     <string name="settings">Pengaturan</string>
+    <string name="settings_version">Versi</string>
     <string name="notification_battery">Baterai</string>
     <string name="notification_clean_up">Bersihkan</string>
     <string name="clean_cache_now">Bersihkan Cache Sekarang</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Batalkan pilihan foto</string>
     <string name="string_photo_load_failed">Tidak dapat memuat foto</string>
     <string name="string_home_used_memory">Memori terpakai</string>
+    <string name="string_home_notification_prompt_title">Aktifkan notifikasi</string>
+    <string name="string_home_notification_prompt_message">Izinkan %1$s mengirim pengingat kepada Anda</string>
+    <string name="string_home_notification_prompt_enable">Aktifkan sekarang</string>
+    <string name="string_home_notification_example_photos">🧹 Hapus 1,2 GB foto yang tidak diperlukan untuk mengosongkan ruang</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 Penggunaan RAM mencapai 80%. Bersihkan sekarang</string>
+    <string name="string_home_notification_example_junk">🚀 File sampah sebesar 1,35 GB menumpuk. Hapus sekarang</string>
 </resources>

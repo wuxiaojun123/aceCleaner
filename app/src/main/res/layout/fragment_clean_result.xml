@@ -21,58 +21,78 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp">
+            android:layout_height="wrap_content">
 
-            <ImageButton
-                android:id="@+id/clean_result_back"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/go_back"
-                android:padding="8dp"
-                android:src="@drawable/ic_back" />
-
-            <TextView
-                android:layout_width="wrap_content"
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/cleanup_header_particles"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:text="@string/one_click_clean"
-                android:textColor="#FF090909"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp">
+
+                    <ImageButton
+                        android:id="@+id/clean_result_back"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/go_back"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_back" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:text="@string/one_click_clean"
+                        android:textColor="#FF090909"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/cleanup_total_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center"
+                    android:text="@string/zero_bytes"
+                    android:textColor="#FF333333"
+                    android:textSize="48sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/cleanup_removable_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:gravity="center"
+                    android:text="@string/removable"
+                    android:textColor="#FF3C3C3C"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/cleanup_scan_details"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/scanning"
+                    android:textColor="#FF858791"
+                    android:textSize="13sp" />
+            </LinearLayout>
         </FrameLayout>
-
-        <TextView
-            android:id="@+id/cleanup_total_size"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:gravity="center"
-            android:text="@string/zero_bytes"
-            android:textColor="#FF333333"
-            android:textSize="48sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/cleanup_removable_label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:gravity="center"
-            android:text="@string/removable"
-            android:textColor="#FF3C3C3C"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/cleanup_scan_details"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="@string/scanning"
-            android:textColor="#FF858791"
-            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/cleanup_scan_warning"
@@ -391,7 +411,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <TextView
+    <com.nice.aceclean.ui.widget.DiagonalShineTextView
         android:id="@+id/remove_button"
         android:layout_width="match_parent"
         android:layout_height="56dp"

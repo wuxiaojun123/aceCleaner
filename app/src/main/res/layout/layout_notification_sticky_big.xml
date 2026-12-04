@@ -26,7 +26,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:contentDescription="@null"
-                android:src="@drawable/icon_notify_screenshot" />
+                android:src="@drawable/ic_home_color_screenshot" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -50,7 +50,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:contentDescription="@null"
-                android:src="@drawable/icon_notify_clean_up" />
+                android:src="@drawable/home_reference_19" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -74,7 +74,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:contentDescription="@null"
-                android:src="@drawable/icon_notify_ram" />
+                android:src="@drawable/ic_home_color_ram" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -98,7 +98,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:contentDescription="@null"
-                android:src="@drawable/icon_notify_battery" />
+                android:src="@drawable/ic_home_color_battery" />
 
             <TextView
                 android:layout_width="wrap_content"

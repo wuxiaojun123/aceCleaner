@@ -1,4 +1,5 @@
 <resources>
+    <string name="string_legacy_push_test_entry" translatable="false">Test push (library_push)</string>
     <string name="app_name" translatable="false">&#160;Smart AI Cleaner</string>
     <string name="loading">Loading...%1$d%%</string>
     <string name="agree_to_battery">By continuing you are agree to</string>
@@ -40,6 +41,7 @@
     <string name="network_test">Network Test</string>
     <string name="feature_coming_soon">This feature is coming soon</string>
     <string name="settings">Settings</string>
+    <string name="settings_version">Version</string>
     <string name="zero_percentage" translatable="false" formatted="false">0%</string>
     <string name="zero_bytes" translatable="false">0 B</string>
     <string name="storage_usage_placeholder" translatable="false">0 B / 0 B</string>
@@ -516,4 +518,10 @@
     <string name="string_photo_viewer_counter" translatable="false">%1$d / %2$d</string>
     <string name="string_photo_viewer_info" translatable="false">%1$s · %2$s</string>
     <string name="string_home_used_memory">Used memory</string>
+    <string name="string_home_notification_prompt_title">Turn on Notifications</string>
+    <string name="string_home_notification_prompt_message">Allow %1$s to send you reminders</string>
+    <string name="string_home_notification_prompt_enable">Enable Now</string>
+    <string name="string_home_notification_example_photos">🧹 Clean 1.2 GB of junk photos to free up space</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 RAM usage is at 80%. Clean now</string>
+    <string name="string_home_notification_example_junk">🚀 1.35 GB of junk has piled up. Clear it now</string>
 </resources>

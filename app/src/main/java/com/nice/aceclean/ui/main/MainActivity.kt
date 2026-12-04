@@ -1,20 +1,65 @@
 package com.nice.aceclean.ui.main
 
+import android.Manifest
 import android.app.StatusBarManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.nice.aceclean.R
 import com.nice.aceclean.ad.AppAdManager
+import com.nice.aceclean.ad.HotStartManager
 import com.nice.aceclean.databinding.ActivityMainBinding
+import com.nice.aceclean.permission.NotificationPermissionHistory
+import com.nice.aceclean.permission.PermissionRequestAnalytics
 import com.nice.aceclean.service.StickyNotificationService
 import com.nice.aceclean.ui.base.BaseActivity
 import com.nice.aceclean.ui.fragment.HomeFragment
+import com.nice.aceclean.util.LogUtils
 import com.nice.library_ad_sdk.AdSdkManager
 
 class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inflate(it) }, R.layout.activity_main) {
+
+    private val notificationPrompt by lazy { HomeNotificationPromptState(applicationContext) }
+    private var firstHomeSession: Boolean? = null
+    private var returningFromFeature = false
+    private var returningFromNotificationSettings = false
+    private var homeOpenRecorded = false
+    private var homePromptCheckPending = false
+    private val homeForegroundObserver = object : DefaultLifecycleObserver {
+        override fun onStop(owner: LifecycleOwner) {
+            homeOpenRecorded = false
+        }
+    }
+    private val notificationAnalytics = PermissionRequestAnalytics(this, PermissionRequestAnalytics.Type.POST_NOTIFICATIONS)
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationAnalytics.result(granted)
+        NotificationPermissionHistory.recordResult(this, granted)
+        if (granted) StickyNotificationService.start(this)
+    }
+    private val notificationSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) StickyNotificationService.start(this)
+    }
+
+    private val settingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == RESULT_OK &&
+            result.data?.getBooleanExtra(LanguageActivity.EXTRA_LANGUAGE_CHANGED, false) == true
+        ) {
+            recreate()
+        }
+    }
 
     private val languageLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -27,6 +72,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
     }
 
     override fun initViews() {
+        enableBackInterstitial()
+        restoreNotificationPromptState()
+        supportFragmentManager.setFragmentResultListener(HomeNotificationPromptDialog.RESULT_KEY, this) { _, _ ->
+            enableHomeNotifications()
+        }
         AdSdkManager.preloadAsync(applicationContext, AppAdManager.FEATURE_SCAN_COMPLETE)
         if (supportFragmentManager.findFragmentById(R.id.main_container) == null) {
             supportFragmentManager.beginTransaction()
@@ -34,6 +84,101 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
                 .commit()
         }
         startStickyNotification()
+    }
+
+    private fun restoreNotificationPromptState() {
+        savedStateRegistry.consumeRestoredStateForKey(HOME_NOTIFICATION_STATE)?.let { state ->
+            if (state.containsKey(FIRST_HOME_SESSION)) firstHomeSession = state.getBoolean(FIRST_HOME_SESSION)
+            returningFromFeature = state.getBoolean(RETURNING_FROM_FEATURE)
+            returningFromNotificationSettings = state.getBoolean(RETURNING_FROM_NOTIFICATION_SETTINGS)
+            homeOpenRecorded = state.getBoolean(HOME_OPEN_RECORDED)
+        }
+        savedStateRegistry.registerSavedStateProvider(HOME_NOTIFICATION_STATE) {
+            Bundle().apply {
+                firstHomeSession?.let { putBoolean(FIRST_HOME_SESSION, it) }
+                putBoolean(RETURNING_FROM_FEATURE, returningFromFeature)
+                putBoolean(RETURNING_FROM_NOTIFICATION_SETTINGS, returningFromNotificationSettings)
+                putBoolean(HOME_OPEN_RECORDED, homeOpenRecorded)
+            }
+        }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(homeForegroundObserver)
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        homePromptCheckPending = true
+        if (hasWindowFocus()) checkHomeNotificationPrompt()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) checkHomeNotificationPrompt()
+    }
+
+    override fun onPause() {
+        homePromptCheckPending = false
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(homeForegroundObserver)
+        super.onDestroy()
+    }
+
+    private fun checkHomeNotificationPrompt() {
+        if (!homePromptCheckPending || isFinishing || isDestroyed || isBackExitPending ||
+            supportFragmentManager.isStateSaved
+        ) return
+        homePromptCheckPending = false
+        if (returningFromNotificationSettings) {
+            returningFromNotificationSettings = false
+            homeOpenRecorded = true
+            return
+        }
+        if (firstHomeSession == null) firstHomeSession = notificationPrompt.beginSession()
+        val now = System.currentTimeMillis()
+        val foregroundOpen = if (!returningFromFeature && !homeOpenRecorded) {
+            homeOpenRecorded = true
+            notificationPrompt.recordForegroundOpen(now)
+        } else {
+            null
+        }
+        val firstFeatureReturn = returningFromFeature && firstHomeSession == true
+        if (returningFromFeature) homeOpenRecorded = true
+        returningFromFeature = false
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled() ||
+            !notificationPrompt.shouldShow(now, firstFeatureReturn, foregroundOpen)
+        ) return
+        if (HomeNotificationPromptDialog.show(supportFragmentManager)) {
+            if (firstFeatureReturn) firstHomeSession = false
+            notificationPrompt.recordShown(now)
+        }
+    }
+
+    private fun enableHomeNotifications() {
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !NotificationPermissionHistory.requiresSettings(this)
+        ) {
+            notificationAnalytics.requested()
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        val intent = if (Build.VERSION.SDK_INT >= 26) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        }
+        returningFromNotificationSettings = true
+        HotStartManager.markSkipNextHotStart()
+        try {
+            notificationSettings.launch(intent)
+        } catch (error: ActivityNotFoundException) {
+            returningFromNotificationSettings = false
+            HotStartManager.skipNextHotStart = false
+            LogUtils.w("Unable to open app notification settings", "MainActivity", error)
+        }
     }
 
     private fun startStickyNotification() {
@@ -70,34 +215,48 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
         }
     }
 
-    fun openCleanUp() = startActivity(ScanFeature.CLEAN_UP.scanIntent(this))
+    private fun openHomeFeature(intent: Intent) {
+        returningFromFeature = true
+        startActivity(intent)
+    }
 
-    fun openNetworkTraffic() = startActivity(ScanFeature.NETWORK_TRAFFIC.scanIntent(this))
+    private fun openHomeFeature(feature: ScanFeature) = openHomeFeature(feature.scanIntent(this))
 
-    fun openNotificationCleaner() = startActivity(ScanFeature.NOTIFICATIONS.scanIntent(this))
+    fun openCleanUp() = openHomeFeature(ScanFeature.CLEAN_UP)
 
-    fun openAppManager() = startActivity(ScanFeature.APP_MANAGER.scanIntent(this))
+    fun openNetworkTraffic() = openHomeFeature(ScanFeature.NETWORK_TRAFFIC)
 
-    fun openScreenshotCleaner() = startActivity(ScanFeature.SCREENSHOT.scanIntent(this))
+    fun openNotificationCleaner() = openHomeFeature(ScanFeature.NOTIFICATIONS)
 
-    fun openBigFileCleaner() = startActivity(ScanFeature.BIG_FILE.scanIntent(this))
+    fun openAppManager() = openHomeFeature(ScanFeature.APP_MANAGER)
 
-    fun openVideoCleaner() = startActivity(ScanFeature.VIDEO.scanIntent(this))
+    fun openScreenshotCleaner() = openHomeFeature(ScanFeature.SCREENSHOT)
 
-    fun openDuplicatePhotoCleaner() = startActivity(ScanFeature.DUPLICATE_PHOTO.scanIntent(this))
+    fun openBigFileCleaner() = openHomeFeature(ScanFeature.BIG_FILE)
 
-    fun openRamStatus() = startActivity(ScanFeature.RAM.scanIntent(this))
+    fun openVideoCleaner() = openHomeFeature(ScanFeature.VIDEO)
 
-    fun openDeviceScan() = startActivity(ScanFeature.DEVICE.scanIntent(this))
+    fun openDuplicatePhotoCleaner() = openHomeFeature(ScanFeature.DUPLICATE_PHOTO)
 
-    fun openBatteryInfo() = startActivity(ScanFeature.BATTERY.scanIntent(this))
+    fun openRamStatus() = openHomeFeature(ScanFeature.RAM)
 
-    fun openNetworkTest() = startActivity(Intent(this, NetworkTestActivity::class.java))
+    fun openDeviceScan() = openHomeFeature(ScanFeature.DEVICE)
+
+    fun openBatteryInfo() = openHomeFeature(ScanFeature.BATTERY)
+
+    fun openNetworkTest() = openHomeFeature(Intent(this, NetworkTestActivity::class.java))
 
     fun openLanguage() = languageLauncher.launch(Intent(this, LanguageActivity::class.java))
+
+    fun openSettings() = settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
 
     private companion object {
         const val QUICK_TILE_PREFS = "quick_settings_tile"
         const val KEY_QUICK_TILE_REQUESTED = "system_tile_requested"
+        const val HOME_NOTIFICATION_STATE = "home_notification_prompt"
+        const val FIRST_HOME_SESSION = "first_home_session"
+        const val RETURNING_FROM_FEATURE = "returning_from_feature"
+        const val RETURNING_FROM_NOTIFICATION_SETTINGS = "returning_from_notification_settings"
+        const val HOME_OPEN_RECORDED = "home_open_recorded"
     }
 }

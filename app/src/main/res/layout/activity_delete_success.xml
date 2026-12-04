@@ -5,6 +5,7 @@
     android:background="#FFF7F7F7">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/delete_success_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
@@ -14,6 +15,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingBottom="28dp">
@@ -44,18 +46,30 @@
                     android:textStyle="bold" />
             </FrameLayout>
 
-            <ImageView
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="27dp"
-                android:layout_marginEnd="27dp"
-                android:adjustViewBounds="true"
-                android:contentDescription="@string/clean_success_title"
-                android:src="@drawable/hkep_img_finish_tap" />
+                android:layout_marginEnd="27dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/clean_success_title"
+                    android:src="@drawable/hkep_img_finish_tap" />
+
+                <com.nice.aceclean.ui.widget.SuccessFireworksView
+                    android:id="@+id/delete_success_fireworks"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
 
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="233dp"
+                android:clipChildren="false"
                 android:layout_marginStart="19dp"
                 android:layout_marginTop="15dp"
                 android:layout_marginEnd="19dp">
@@ -145,6 +159,21 @@
                     android:textColor="@color/white"
                     android:textSize="20sp"
                     android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/delete_success_try_now_hand"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginStart="61dp"
+                    android:layout_marginTop="199dp"
+                    android:clickable="false"
+                    android:contentDescription="@null"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_home_hand_guide"
+                    android:visibility="invisible" />
             </FrameLayout>
 
             <TextView

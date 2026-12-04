@@ -37,6 +37,7 @@
     <string name="network_test">Teste de rede</string>
     <string name="feature_coming_soon">Este recurso estará disponível em breve</string>
     <string name="settings">Configurações</string>
+    <string name="settings_version">Versão</string>
     <string name="notification_battery">Bateria</string>
     <string name="notification_clean_up">Limpar</string>
     <string name="clean_cache_now">Limpar cache agora</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Desmarcar foto</string>
     <string name="string_photo_load_failed">Não foi possível carregar a foto</string>
     <string name="string_home_used_memory">Memória utilizada</string>
+    <string name="string_home_notification_prompt_title">Ative as notificações</string>
+    <string name="string_home_notification_prompt_message">Permita que %1$s envie lembretes para você</string>
+    <string name="string_home_notification_prompt_enable">Ativar agora</string>
+    <string name="string_home_notification_example_photos">🧹 Apague 1,2 GB de fotos desnecessárias para liberar espaço</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 O uso da RAM está em 80%. Limpe agora</string>
+    <string name="string_home_notification_example_junk">🚀 Há 1,35 GB de arquivos inúteis acumulados. Limpe agora</string>
 </resources>

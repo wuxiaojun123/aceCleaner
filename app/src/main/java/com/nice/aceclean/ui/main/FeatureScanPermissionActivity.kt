@@ -11,7 +11,7 @@ import com.nice.aceclean.permission.MediaReadType
 import com.nice.aceclean.permission.UsageAccessPermissionHelper
 import com.nice.aceclean.ui.base.BaseActivity
 
-/** Permission UI is separate from the scan so denial never reaches the ad transition. */
+/** Opens the scan after permission is granted and uses the shared exit flow on Back. */
 class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding>(
     { FragmentPermissionGateBinding.inflate(it) }, R.layout.fragment_permission_gate,
 ) {
@@ -26,13 +26,19 @@ class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding
 
     override fun initViews() {
         val target = feature ?: return finish()
+        enableBackInterstitial()
         binding.permissionToolbarTitle.setText(target.title)
         val isTraffic = target == ScanFeature.NETWORK_TRAFFIC
         val isUsage = target.permission == ScanPermission.USAGE
         binding.permissionImage.visibility = View.GONE
         binding.permissionAnimation.visibility = View.VISIBLE
+        if (target == ScanFeature.CLEAN_UP) {
+            binding.permissionAnimation.repeatCount = 0
+            binding.permissionAnimation.setFallbackResource(R.drawable.onboarding_image_permission_storage)
+        }
         binding.permissionAnimation.setAnimation(
             when (target) {
+                ScanFeature.CLEAN_UP -> R.raw.cleanup_permission_scan
                 ScanFeature.NOTIFICATIONS -> R.raw.scan_notice
                 ScanFeature.DUPLICATE_PHOTO -> R.raw.similar_photo_permission
                 ScanFeature.NETWORK_TRAFFIC -> R.raw.network_traffic_permission
@@ -53,7 +59,7 @@ class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding
             } else if (target == ScanFeature.NOTIFICATIONS) R.string.notification_permission_text
             else R.string.storage_permission_explanation
         )
-        binding.permissionBack.setOnClickListener { finish() }
+        binding.permissionBack.setOnClickListener { finishWithBackInterstitial() }
         binding.permissionAllow.root.setOnClickListener {
             when (target.permission) {
                 ScanPermission.STORAGE -> storage.request()
@@ -78,12 +84,15 @@ class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding
 
     override fun onResume() {
         super.onResume()
+        if (isBackExitPending) return
         if (feature?.hasPermission(this) == true) {
             finishGranted()
             return
         }
         binding.permissionAllow.root.setAnimationEnabled(!isFinishing)
-        if (!isFinishing) {
+        val artworkFinished = feature == ScanFeature.CLEAN_UP &&
+            binding.permissionAnimation.progress >= 1f
+        if (!isFinishing && !artworkFinished) {
             binding.permissionAnimation.resumeAnimation()
         }
     }
@@ -95,7 +104,7 @@ class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding
     }
 
     private fun finishGranted() {
-        if (feature?.hasPermission(this) != true || isFinishing) return
+        if (isFinishing || isBackExitPending || feature?.hasPermission(this) != true) return
         setResult(Activity.RESULT_OK)
         finish()
     }

@@ -1,4 +1,5 @@
 # Push Library 接入说明
+> Legacy source retained for reference. AceClean no longer includes this module; production push is integrated from `library_push2`.
 
 这套实现参考 `notify-* 2.2.0.261008.2` 的本地通知机制，负责场景监听、配置解析、内容缓存、展示和点击。日历、天气、新闻已有各自的折叠、普通、展开和悬浮布局。后台地址与鉴权由接入项目提供。
 

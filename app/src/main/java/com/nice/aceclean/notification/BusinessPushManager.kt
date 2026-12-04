@@ -7,13 +7,13 @@ import com.nice.aceclean.ad.HotStartManager
 import com.nice.aceclean.ui.main.NotificationDestination
 import com.nice.aceclean.ui.main.SplashActivity
 import com.nice.aceclean.util.LogUtils
-import com.nice.library_push.api.PushLibrary
-import com.nice.library_push.api.PushPermissions
-import com.nice.library_push.api.PushRouter
-import com.nice.library_push.api.PushTracker
-import com.nice.library_push.backend.PushConfigSource
-import com.nice.library_push.business.news.PushNewsActivity
-import com.nice.library_push.display.PushClickActivity
+import com.nice.library_push2.production.api.PushLibrary
+import com.nice.library_push2.production.api.PushPermissions
+import com.nice.library_push2.production.api.PushRouter
+import com.nice.library_push2.production.api.PushTracker
+import com.nice.library_push2.production.backend.PushConfigSource
+import com.nice.library_push2.production.business.news.PushNewsActivity
+import com.nice.library_push2.production.display.PushClickActivity
 
 /** Owns the app's policy and destinations; data remains supplied by the selected backend. */
 object BusinessPushManager {
@@ -50,11 +50,22 @@ object BusinessPushManager {
             source = PushConfigSource { application.assets.open("push_config.json").bufferedReader().use { it.readText() } },
             router = PushRouter { context, click ->
                 if (click.type == "news") PushNewsActivity.open(context, click.target)
-                else context.startActivity(SplashActivity.notificationIntent(context, NotificationDestination.HOME))
+                else {
+                    val destination = when (click.target) {
+                        "clean_up" -> NotificationDestination.CLEAN_UP
+                        "network" -> NotificationDestination.NETWORK
+                        "apps" -> NotificationDestination.APPS
+                        else -> NotificationDestination.HOME
+                    }
+                    context.startActivity(SplashActivity.notificationIntent(context, destination))
+                }
             },
             tracker = PushTracker { event, attributes ->
                 LogUtils.d(tag = "BusinessPush", msg = "$event $attributes")
             },
+            templates = listOf(AceCleanerScenePushTemplate()),
+            enableTriggers = true,
+            enabledTriggerScenes = null,
         )
     }
 }

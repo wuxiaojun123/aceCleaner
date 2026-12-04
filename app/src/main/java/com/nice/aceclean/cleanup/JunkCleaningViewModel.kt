@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.nice.aceclean.similarphoto.SimilarPhotoItem
 import com.nice.aceclean.similarphoto.SimilarPhotoScanner
+import com.nice.aceclean.ui.main.FeatureUsageStore
 import com.nice.aceclean.util.LogUtils
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -137,6 +138,9 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
                         }
                     }
                     val result = cleaning.await()
+                    if (session is CleaningSession.Junk && result.deletedCount > 0 && result.failedCount == 0) {
+                        FeatureUsageStore.markJunkCleanupCompleted(getApplication())
+                    }
                     mutableState.update { it.copy(progress = 100, releasedBytes = result.releasedBytes) }
                     delay(300L)
                     mutableState.value = State(100, result.releasedBytes, result)

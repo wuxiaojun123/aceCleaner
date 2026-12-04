@@ -37,6 +37,7 @@
     <string name="network_test">Netwerktoets</string>
     <string name="feature_coming_soon">Hierdie funksie kom binnekort</string>
     <string name="settings">Instellings</string>
+    <string name="settings_version">Weergawe</string>
     <string name="notification_battery">Battery</string>
     <string name="notification_clean_up">Maak skoon</string>
     <string name="clean_cache_now">Maak kasgeheue nou skoon</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Ontkies foto</string>
     <string name="string_photo_load_failed">Kon nie foto laai nie</string>
     <string name="string_home_used_memory">Gebruikte geheue</string>
+    <string name="string_home_notification_prompt_title">Skakel kennisgewings aan</string>
+    <string name="string_home_notification_prompt_message">Laat %1$s vir jou herinneringe stuur</string>
+    <string name="string_home_notification_prompt_enable">Skakel nou aan</string>
+    <string name="string_home_notification_example_photos">🧹 Vee 1,2 GB se onnodige foto’s uit om ruimte vry te maak</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 RAM-gebruik is 80%. Maak nou skoon</string>
+    <string name="string_home_notification_example_junk">🚀 1,35 GB se gemors het opgehoop. Maak dit nou skoon</string>
 </resources>

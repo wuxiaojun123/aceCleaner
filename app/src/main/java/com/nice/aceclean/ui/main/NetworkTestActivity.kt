@@ -72,6 +72,7 @@ class NetworkTestActivity : DeviceToolActivity<ActivityNetworkTestBinding>({ Act
             val progress = binding.networkTestProgress
             button.isEnabled = false
             button.setText(R.string.testing)
+            button.setWaveEnabled(true)
             try {
                 LogUtils.d("test_start", TAG)
                 status.setText(R.string.network_test_connecting)
@@ -101,6 +102,7 @@ class NetworkTestActivity : DeviceToolActivity<ActivityNetworkTestBinding>({ Act
                 binding.networkResultsHint.setText(R.string.string_network_results_complete)
                 liveSpeedJob?.cancel()
                 progress.animateTo(100, ::showSuccessAnimation)
+                button.setWaveEnabled(false)
                 LogUtils.d("test_complete ping=$ping download=$download upload=$upload", TAG)
                 showCompletionAd()
             } catch (error: CancellationException) {
@@ -112,6 +114,7 @@ class NetworkTestActivity : DeviceToolActivity<ActivityNetworkTestBinding>({ Act
                 showTestStage(-1)
             } finally {
                 liveSpeedJob?.cancel()
+                button.setWaveEnabled(false)
                 button.isEnabled = true
                 button.setText(R.string.test_again)
             }

@@ -14,6 +14,7 @@
             <option value="$PROJECT_DIR$/library_ad_sdk" />
             <option value="$PROJECT_DIR$/library_float" />
             <option value="$PROJECT_DIR$/library_push" />
+            <option value="$PROJECT_DIR$/library_push2" />
           </set>
         </option>
       </GradleProjectSettings>

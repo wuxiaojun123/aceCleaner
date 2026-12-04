@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit
 internal class PushTriggerRegistry(
     private val app: Application,
     private val emit: (PushEvent) -> Unit,
+    private val enabled: Boolean = true,
 ) : Application.ActivityLifecycleCallbacks {
     @Volatile var isForeground = false
         private set
@@ -52,6 +53,13 @@ internal class PushTriggerRegistry(
         receivers.clear()
         networkCallback?.let { runCatching { connectivity.unregisterNetworkCallback(it) } }
         networkCallback = null
+        if (!enabled) {
+            batteryReceiver?.let { runCatching { app.unregisterReceiver(it) } }
+            batteryReceiver = null
+            fileObserver.update(false, com.nice.library_push.config.PushSceneConfig())
+            WorkManager.getInstance(app).cancelUniqueWork(PushTimerWorker.WORK_NAME)
+            return
+        }
         if (next.scene(PushScene.UNLOCK).enabled) {
             val unlock = object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent) = receive(intent)
@@ -173,7 +181,7 @@ internal class PushTriggerRegistry(
         startedActivities = (startedActivities - 1).coerceAtLeast(0)
         if (startedActivities == 0) {
             isForeground = false
-            if (config.scene(PushScene.BACKGROUND).enabled) handler.postDelayed(backgroundRunnable, 1_000)
+            if (enabled && config.scene(PushScene.BACKGROUND).enabled) handler.postDelayed(backgroundRunnable, 1_000)
         }
     }
     override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit

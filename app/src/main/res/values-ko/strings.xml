@@ -37,6 +37,7 @@
     <string name="network_test">네트워크 테스트</string>
     <string name="feature_coming_soon">이 기능은 곧 제공됩니다</string>
     <string name="settings">설정</string>
+    <string name="settings_version">버전</string>
     <string name="notification_battery">배터리</string>
     <string name="notification_clean_up">정리</string>
     <string name="clean_cache_now">지금 캐시 정리</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">사진 선택 해제</string>
     <string name="string_photo_load_failed">사진을 불러올 수 없습니다</string>
     <string name="string_home_used_memory">사용 중인 메모리</string>
+    <string name="string_home_notification_prompt_title">알림 켜기</string>
+    <string name="string_home_notification_prompt_message">%1$s에서 리마인더를 보낼 수 있도록 허용하세요</string>
+    <string name="string_home_notification_prompt_enable">지금 켜기</string>
+    <string name="string_home_notification_example_photos">🧹 불필요한 사진 1.2GB를 삭제해 저장 공간을 확보하세요</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 RAM 사용량이 80%입니다. 지금 정리하세요</string>
+    <string name="string_home_notification_example_junk">🚀 불필요한 파일이 1.35GB 쌓였습니다. 지금 삭제하세요</string>
 </resources>

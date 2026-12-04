@@ -7,6 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="color_FF168965">#FF168965</color>
+    <color name="color_FF53CF9B">#FF53CF9B</color>
     <color name="color_FF245AC1">#FF245AC1</color>
     <color name="color_FF414141">#FF414141</color>
     <color name="home_text">#16242E</color>
@@ -109,4 +111,7 @@
     <color name="color_FFFF4545">#FFFF4545</color>
     <color name="color_4D696B6C">#4D696B6C</color>
     <color name="color_FF1A1930">#FF1A1930</color>
+    <color name="color_FF106AFE">#FF106AFE</color>
+    <color name="color_FF111112">#FF111112</color>
+    <color name="color_80111112">#80111112</color>
 </resources>

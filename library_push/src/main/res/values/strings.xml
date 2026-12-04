@@ -4,6 +4,33 @@
     <string name="nice_push_close">Close</string>
     <string name="nice_push_image">Notification image</string>
     <string name="nice_push_updates">Updates</string>
+    <string name="nice_push_test_entry" translatable="false">Test push · library_push</string>
+    <string name="nice_push_test_title" translatable="false">Library Push test notification</string>
+    <string name="nice_push_test_body" translatable="false">This notification was sent by library_push.</string>
+    <string name="nice_push_test_posted" translatable="false">library_push test notification sent. Check the notification shade.</string>
+    <string name="nice_push_test_blocked" translatable="false">Allow notifications for AceClean to test library_push.</string>
+    <string name="nice_push_test_failed" translatable="false">library_push could not send the test notification.</string>
+    <string name="nice_push_test_uninitialized" translatable="false">library_push is not initialized.</string>
+    <string name="string_nice_push_test_choose_scene" translatable="false">Choose a library_push scene</string>
+    <string name="string_nice_push_test_choose_style" translatable="false">Choose a notification style</string>
+    <string name="string_nice_push_test_style_default" translatable="false">Default</string>
+    <string name="string_nice_push_test_style_calendar" translatable="false">Calendar</string>
+    <string name="string_nice_push_test_style_weather" translatable="false">Weather</string>
+    <string name="string_nice_push_test_style_news" translatable="false">News</string>
+    <string name="string_nice_push_test_scene_unlock" translatable="false">Unlock (ul)</string>
+    <string name="string_nice_push_test_scene_timer" translatable="false">Timer (ta)</string>
+    <string name="string_nice_push_test_scene_background" translatable="false">Background (ab)</string>
+    <string name="string_nice_push_test_scene_package" translatable="false">App installed or removed (pkg)</string>
+    <string name="string_nice_push_test_scene_wifi" translatable="false">Wi-Fi changed (wifi)</string>
+    <string name="string_nice_push_test_scene_screenshot" translatable="false">Screenshot saved (rq)</string>
+    <string name="string_nice_push_test_scene_battery" translatable="false">Battery changed (dc)</string>
+    <string name="string_nice_push_test_scene_app" translatable="false">App activity (app)</string>
+    <string name="string_nice_push_test_scene_file" translatable="false">File changed (file)</string>
+    <string name="string_nice_push_test_weather_title" translatable="false">Weather preview</string>
+    <string name="string_nice_push_test_weather_body" translatable="false">Clear skies for your sample forecast.</string>
+    <string name="string_nice_push_test_weather_label" translatable="false">Demo location · 22°</string>
+    <string name="string_nice_push_test_news_title" translatable="false">News preview</string>
+    <string name="string_nice_push_test_news_body" translatable="false">This is a sample library_push news notification.</string>
     <string name="nice_push_stay_channel">Quick access</string>
     <string name="nice_push_file_update">Document update</string>
     <string name="nice_push_file_changed">A document changed</string>

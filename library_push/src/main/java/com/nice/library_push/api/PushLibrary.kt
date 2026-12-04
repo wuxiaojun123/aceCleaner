@@ -5,6 +5,7 @@ import android.content.Context
 import com.nice.library_push.backend.PushConfigSource
 import com.nice.library_push.core.PushRuntime
 import com.nice.library_push.config.PushConfig
+import com.nice.library_push.config.PushScene
 import kotlinx.coroutines.flow.StateFlow
 
 /** Public entry point. A backend, routes and optional business templates are injected by the host. */
@@ -26,9 +27,10 @@ object PushLibrary {
         isOrganic: () -> Boolean = { false },
         onToken: (String) -> Unit = {},
         topic: String? = null,
+        enableTriggers: Boolean = true,
     ) {
         if (runtime != null) return
-        runtime = PushRuntime(application, source, router, tracker, templates, isVip, isOrganic, onToken, topic).also { it.start() }
+        runtime = PushRuntime(application, source, router, tracker, templates, isVip, isOrganic, onToken, topic, enableTriggers).also { it.start() }
     }
 
     fun refresh() { runtime?.refresh() }
@@ -49,6 +51,17 @@ object PushLibrary {
         trigger(PushEvent(scene, templateType = "news"))
     }
     fun showNotification() { trigger(PushEvent(com.nice.library_push.config.PushScene.UNLOCK)) }
+    /** Posts a deterministic local notification for debug UI; it bypasses production scene quotas. */
+    fun postTestNotification(onResult: (PushTestNotificationResult) -> Unit) {
+        postTestNotification(PushScene.UNLOCK, PushStyle.DEFAULT, onResult)
+    }
+
+    /** Posts a deterministic preview using a selected production scene and notification layout. */
+    fun postTestNotification(scene: String, style: PushStyle, onResult: (PushTestNotificationResult) -> Unit) {
+        val current = runtime
+        if (current == null) onResult(PushTestNotificationResult.NOT_INITIALIZED)
+        else current.postTestNotification(scene, style, onResult)
+    }
     fun currentConfig(): PushConfig? = runtime?.config?.value
     fun configFlow(): StateFlow<PushConfig>? = runtime?.config
     fun onNewFirebaseToken(token: String) { runtime?.onNewToken(token) }

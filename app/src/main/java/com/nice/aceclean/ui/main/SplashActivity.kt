@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.nice.aceclean.R
 import com.nice.aceclean.permission.PermissionRequestAnalytics
+import com.nice.aceclean.permission.NotificationPermissionHistory
 import com.nice.aceclean.ad.AppAdManager
 import com.nice.aceclean.ad.HotStartManager
 import com.nice.aceclean.databinding.ActivitySplashBinding
@@ -42,6 +43,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(
     private val notificationAnalytics = PermissionRequestAnalytics(this, PermissionRequestAnalytics.Type.POST_NOTIFICATIONS)
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationAnalytics.result(granted)
+        NotificationPermissionHistory.recordResult(this, granted)
         permissionResult.complete(Unit)
     }
 

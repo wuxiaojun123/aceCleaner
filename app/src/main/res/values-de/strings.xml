@@ -37,6 +37,7 @@
     <string name="network_test">Netzwerktest</string>
     <string name="feature_coming_soon">Diese Funktion ist bald verfügbar</string>
     <string name="settings">Einstellungen</string>
+    <string name="settings_version">Version</string>
     <string name="notification_battery">Akku</string>
     <string name="notification_clean_up">Bereinigen</string>
     <string name="clean_cache_now">Cache jetzt leeren</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Foto abwählen</string>
     <string name="string_photo_load_failed">Foto konnte nicht geladen werden</string>
     <string name="string_home_used_memory">Belegter Arbeitsspeicher</string>
+    <string name="string_home_notification_prompt_title">Benachrichtigungen aktivieren</string>
+    <string name="string_home_notification_prompt_message">Erlaube %1$s, dir Erinnerungen zu senden</string>
+    <string name="string_home_notification_prompt_enable">Jetzt aktivieren</string>
+    <string name="string_home_notification_example_photos">🧹 Entferne 1,2 GB überflüssige Fotos, um Speicherplatz freizugeben</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 Der RAM ist zu 80 % belegt. Jetzt bereinigen</string>
+    <string name="string_home_notification_example_junk">🚀 1,35 GB Datenmüll haben sich angesammelt. Jetzt entfernen</string>
 </resources>

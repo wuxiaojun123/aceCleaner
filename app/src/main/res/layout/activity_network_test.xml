@@ -41,6 +41,7 @@
                     android:letterSpacing="0.12"
                     android:text="@string/string_network_overline"
                     android:textColor="@color/color_FF727981"
+                    android:visibility="gone"
                     android:textSize="11sp" />
                 <TextView
                     android:gravity="center"
@@ -49,10 +50,10 @@
                     android:layout_width="match_parent"
                     android:text="@string/string_network_intro"
                     android:textColor="@color/color_FF727981"
+                    android:visibility="gone"
                     android:textSize="14sp" />
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
                     android:layout_width="match_parent">
                     <FrameLayout
                         android:id="@+id/network_gauge_container"
@@ -336,7 +337,7 @@
                     android:textSize="11sp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
-        <TextView
+        <com.nice.aceclean.ui.widget.WaveTextView
             android:background="@drawable/bg_network_test_button"
             android:clickable="true"
             android:focusable="true"

@@ -37,6 +37,7 @@
     <string name="network_test">Тест сети</string>
     <string name="feature_coming_soon">Эта функция скоро появится</string>
     <string name="settings">Настройки</string>
+    <string name="settings_version">Версия</string>
     <string name="notification_battery">Батарея</string>
     <string name="notification_clean_up">Очистить</string>
     <string name="clean_cache_now">Очистить кэш сейчас</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Отменить выбор фото</string>
     <string name="string_photo_load_failed">Не удалось загрузить фото</string>
     <string name="string_home_used_memory">Использованная память</string>
+    <string name="string_home_notification_prompt_title">Включите уведомления</string>
+    <string name="string_home_notification_prompt_message">Разрешите приложению %1$s отправлять вам напоминания</string>
+    <string name="string_home_notification_prompt_enable">Включить сейчас</string>
+    <string name="string_home_notification_example_photos">🧹 Удалите 1,2 ГБ ненужных фото, чтобы освободить место</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 Оперативная память занята на 80 %. Очистите её сейчас</string>
+    <string name="string_home_notification_example_junk">🚀 Накопилось 1,35 ГБ ненужных файлов. Удалите их сейчас</string>
 </resources>

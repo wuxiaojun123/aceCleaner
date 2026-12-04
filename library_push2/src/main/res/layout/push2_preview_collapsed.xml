@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.widget.ImageView android:id="@+id/push2_artwork" android:visibility="gone" android:layout_width="48.0dp" android:layout_height="48.0dp" android:scaleType="fitCenter" android:contentDescription="@null" />
+    <LinearLayout android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0">
+        <TextView android:textSize="14sp" android:textStyle="bold" android:textColor="#FF111112" android:id="@+id/push2_title" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:textSize="14.0sp" android:textColor="#B3111112" android:ellipsize="end" android:id="@+id/push2_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:lines="1" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/push2_button_bg" android:background="@drawable/push2_ref_pcf_144" android:layout_width="85.0dp" android:layout_height="36.0dp" android:minWidth="72.0dp">
+        <FrameLayout android:id="@+id/push2_shimmer_slot" android:background="@drawable/push2_ref_pcf_172" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToOutline="true">
+            <include android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/push2_reference_shimmer" />
+        </FrameLayout>
+        <TextView android:textSize="13.0sp" android:textColor="#FFFFFFFF" android:gravity="center" android:layout_gravity="center" android:id="@+id/push2_action" android:paddingLeft="4.0dp" android:paddingTop="6.0dp" android:paddingRight="4.0dp" android:paddingBottom="6.0dp" android:clickable="false" android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/string_push2_clean" android:lines="1" android:paddingHorizontal="4.0dp" android:paddingVertical="6.0dp" />
+    </FrameLayout>
+</LinearLayout>

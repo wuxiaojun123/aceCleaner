@@ -113,11 +113,8 @@
                         <ImageView
                             android:layout_width="34dp"
                             android:layout_height="34dp"
-                            android:background="@drawable/onboarding_bg_detail_icon"
                             android:contentDescription="@null"
-                            android:padding="6dp"
-                            android:src="@drawable/onboarding_ic_detail_broom"
-                            android:tint="@color/color_FFFF6B2C" />
+                            android:src="@drawable/home_reference_19" />
 
                         <TextView
                             style="@style/OnboardingBody"
@@ -139,10 +136,8 @@
                         <ImageView
                             android:layout_width="34dp"
                             android:layout_height="34dp"
-                            android:background="@drawable/onboarding_bg_detail_icon"
                             android:contentDescription="@null"
-                            android:padding="6dp"
-                            android:src="@drawable/onboarding_ic_detail_chip" />
+                            android:src="@drawable/ic_home_color_ram" />
 
                         <TextView
                             style="@style/OnboardingBody"
@@ -164,10 +159,8 @@
                         <ImageView
                             android:layout_width="34dp"
                             android:layout_height="34dp"
-                            android:background="@drawable/onboarding_bg_detail_icon"
                             android:contentDescription="@null"
-                            android:padding="6dp"
-                            android:src="@drawable/onboarding_ic_junk_download" />
+                            android:src="@drawable/ic_home_color_network" />
 
                         <TextView
                             style="@style/OnboardingBody"
@@ -187,12 +180,14 @@
                     android:layout_marginTop="16dp"
                     android:gravity="center"
                     android:text="@string/string_onboarding_overlay_permission_appear_on_top"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.nice.aceclean.ui.widget.WobbleBackgroundTextView
+    <com.nice.aceclean.ui.widget.ShimmerShakeButton
         android:id="@+id/allowButton"
         style="@style/OnboardingActionText"
         android:layout_width="0dp"
@@ -200,19 +195,14 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/onboarding_bg_detail_action"
+        android:background="@drawable/onboarding_bg_overlay_guide_action"
         android:clickable="true"
+        android:clipToOutline="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         android:text="@string/continue_text"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:wobbleAmplitude="10dp"
-        app:wobbleDrawable="@drawable/onboarding_bg_detail_action"
-        app:wobbleDuration="200"
-        app:wobblePauseDuration="900"
-        app:wobbleSkew="0.1"
-        />
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

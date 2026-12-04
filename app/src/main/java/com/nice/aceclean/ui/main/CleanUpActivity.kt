@@ -1,15 +1,23 @@
 package com.nice.aceclean.ui.main
 
+import android.animation.Keyframe
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.os.Build
 import android.content.Intent
 import android.os.storage.StorageManager
 import android.provider.Settings
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
+import com.airbnb.lottie.LottieDrawable
 import com.nice.aceclean.R
 import com.nice.aceclean.analytics.setTrackedClickListener
 import com.nice.aceclean.cleanup.CleanupCategory
@@ -18,12 +26,15 @@ import com.nice.aceclean.databinding.FragmentCleanResultBinding
 import com.nice.aceclean.ui.base.BaseActivity
 import com.nice.aceclean.util.DeviceStats
 import com.nice.aceclean.util.EventUtils
+import com.nice.aceclean.util.LogUtils
 
 class CleanUpActivity : BaseActivity<FragmentCleanResultBinding>({ FragmentCleanResultBinding.inflate(it) }, R.layout.fragment_clean_result) {
     private val resultBinding get() = binding
     private val viewModel: CleanupViewModel by viewModels()
     private val selected = CleanupCategory.entries.toMutableSet()
     private var isDeleting = false
+    private var removeButtonPulse: ObjectAnimator? = null
+    private var hasSelectedCandidates = false
     private val cleaningLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         isDeleting = false
         // 成功时关闭旧扫描页，避免后台重扫为空后再次打开一个成功页。
@@ -57,6 +68,15 @@ class CleanUpActivity : BaseActivity<FragmentCleanResultBinding>({ FragmentClean
         }
         selected.clear()
         selected.addAll(CleanupCategory.entries)
+        resultBinding.cleanupHeaderParticles.apply {
+            setFailureListener { error ->
+                LogUtils.e("Unable to load cleanup header particles", tag = "CleanUp", throwable = error)
+                visibility = View.GONE
+            }
+            repeatCount = LottieDrawable.INFINITE
+            setAnimation(R.raw.cleanup_result_particles)
+            visibility = View.VISIBLE
+        }
         resultBinding.cleanResultBack.setTrackedClickListener(EventUtils.CLICK_CLEANUP_BACK) { finishWithBackInterstitial() }
         categoryViews().forEach { (category, row, check, size) -> bindCategory(row, size, check, category) }
         resultBinding.cleanupMoreRow.setTrackedClickListener(EventUtils.CLICK_CLEANUP_MORE) { openBigFileCleaner() }
@@ -110,10 +130,13 @@ class CleanUpActivity : BaseActivity<FragmentCleanResultBinding>({ FragmentClean
             } else DeviceStats.formatBytes(this, result.size(category))
         }
         resultBinding.cleanupMoreRow.visibility = if (isEmpty) View.GONE else View.VISIBLE
-        val selectedBytes = result.candidates.filter { it.category in selected }.sumOf { it.sizeBytes }
+        val selectedCandidates = result.candidates.filter { it.category in selected }
+        hasSelectedCandidates = selectedCandidates.isNotEmpty()
+        val selectedBytes = selectedCandidates.sumOf { it.sizeBytes }
         resultBinding.removeButton.text = getString(
             R.string.remove_selected_size, DeviceStats.formatBytes(this, selectedBytes),
         )
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) updateRemoveButtonPulse()
     }
 
     private fun deleteSelected() {
@@ -125,6 +148,7 @@ class CleanUpActivity : BaseActivity<FragmentCleanResultBinding>({ FragmentClean
             return
         }
         isDeleting = true
+        stopRemoveButtonPulse()
         cleaningLauncher.launch(JunkCleaningActivity.createIntent(this, candidates))
     }
 
@@ -147,7 +171,68 @@ class CleanUpActivity : BaseActivity<FragmentCleanResultBinding>({ FragmentClean
         CategoryViews(CleanupCategory.EMPTY_FILES, resultBinding.cleanupEmptyRow, resultBinding.cleanupEmptyCheck, resultBinding.cleanupEmptySize),
     )
 
+    override fun onResume() {
+        super.onResume()
+        updateRemoveButtonPulse()
+        val particles = resultBinding.cleanupHeaderParticles
+        if (isFinishing || particles.visibility != View.VISIBLE) return
+        val motionEnabled = Settings.Global.getFloat(
+            contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) > 0f
+        if (motionEnabled) particles.resumeAnimation() else particles.progress = 0f
+    }
+
+    override fun onPause() {
+        stopRemoveButtonPulse()
+        resultBinding.cleanupHeaderParticles.pauseAnimation()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        stopRemoveButtonPulse()
+        resultBinding.cleanupHeaderParticles.cancelAnimation()
+        resultBinding.cleanupHeaderParticles.setFailureListener(null)
         super.onDestroy()
+    }
+
+    private fun updateRemoveButtonPulse() {
+        val button = resultBinding.removeButton
+        val motionEnabled = Settings.Global.getFloat(
+            contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) > 0f
+        if (isFinishing || isDeleting || !hasSelectedCandidates ||
+            button.visibility != View.VISIBLE || !motionEnabled
+        ) {
+            stopRemoveButtonPulse()
+            return
+        }
+        if (removeButtonPulse != null) return
+
+        fun scaleValues(property: android.util.Property<View, Float>): PropertyValuesHolder {
+            val easing = AccelerateDecelerateInterpolator()
+            return PropertyValuesHolder.ofKeyframe(
+                property,
+                Keyframe.ofFloat(0f, 1f),
+                Keyframe.ofFloat(0.2f, 1.045f).apply { interpolator = easing },
+                Keyframe.ofFloat(0.4f, 1f).apply { interpolator = easing },
+                Keyframe.ofFloat(1f, 1f),
+            )
+        }
+        removeButtonPulse = ObjectAnimator.ofPropertyValuesHolder(
+            button, scaleValues(View.SCALE_X), scaleValues(View.SCALE_Y),
+        ).apply {
+            duration = 2_800L
+            startDelay = 450L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            start()
+        }
+    }
+
+    private fun stopRemoveButtonPulse() {
+        removeButtonPulse?.cancel()
+        removeButtonPulse = null
+        resultBinding.removeButton.scaleX = 1f
+        resultBinding.removeButton.scaleY = 1f
     }
 }

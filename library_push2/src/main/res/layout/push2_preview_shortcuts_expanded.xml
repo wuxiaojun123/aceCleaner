@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingTop="12.0dp" android:paddingBottom="12.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="12.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/push2_preview_shortcuts" />
+    <FrameLayout android:id="@+id/push2_shortcut_action" android:background="@drawable/push2_ref_pcf_172" android:layout_width="match_parent" android:layout_height="42.0dp" android:layout_marginLeft="14.0dp" android:layout_marginTop="8.0dp" android:layout_marginRight="14.0dp" android:layout_marginHorizontal="14.0dp" android:clipToOutline="true">
+        <FrameLayout android:background="@drawable/push2_ref_pcf_142" android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <android.widget.ImageView android:layout_width="20.0dp" android:layout_height="20.0dp" android:src="@drawable/push2_ref_pcf_218" android:contentDescription="@null" />
+                <TextView android:textSize="18.0sp" android:textStyle="bold" android:textColor="#FFFFFFFF" android:id="@+id/push2_ref_btn_persistent_clean" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/string_push2_clean" android:layout_marginStart="10.0dp" />
+            </LinearLayout>
+        </FrameLayout>
+        <include android:layout_width="match_parent" android:layout_height="match_parent" layout="@layout/push2_reference_shimmer" />
+    </FrameLayout>
+</LinearLayout>

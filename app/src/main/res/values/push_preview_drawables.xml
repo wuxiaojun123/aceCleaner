@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="push_preview_cleanup" type="drawable">@drawable/push2_ref_pcf_400</item>
+    <item name="push_preview_installer" type="drawable">@drawable/push2_ref_pcf_413</item>
+    <item name="push_preview_apps" type="drawable">@drawable/push2_ref_pcf_402</item>
+    <item name="push_preview_battery" type="drawable">@drawable/push2_ref_pcf_396</item>
+    <item name="push_preview_full_battery" type="drawable">@drawable/push2_ref_pcf_397</item>
+    <item name="push_preview_low_battery" type="drawable">@drawable/push2_ref_pcf_395</item>
+    <item name="push_preview_screenshot" type="drawable">@drawable/push2_ref_pcf_410</item>
+    <item name="push_preview_wifi" type="drawable">@drawable/push2_ref_pcf_411</item>
+    <item name="push_preview_wifi_disconnected" type="drawable">@drawable/push2_ref_pcf_403</item>
+    <item name="push_preview_ram" type="drawable">@drawable/push2_ref_pcf_408</item>
+    <item name="push_preview_photo" type="drawable">@drawable/push2_ref_pcf_405</item>
+    <item name="push_preview_video" type="drawable">@drawable/push2_ref_pcf_426</item>
+    <item name="push_preview_audio" type="drawable">@drawable/push2_ref_pcf_47</item>
+    <item name="push_preview_document" type="drawable">@drawable/push2_ref_pcf_48</item>
+    <item name="push_preview_storage" type="drawable">@drawable/push2_ref_pcf_418</item>
+    <item name="push_preview_update" type="drawable">@drawable/push2_ref_pcf_344</item>
+    <item name="push_preview_summary" type="drawable">@drawable/push2_ref_pcf_423</item>
+    <item name="push_preview_photo_recovery" type="drawable">@drawable/push2_ref_pcf_129</item>
+    <item name="push_preview_video_recovery" type="drawable">@drawable/push2_ref_pcf_130</item>
+</resources>

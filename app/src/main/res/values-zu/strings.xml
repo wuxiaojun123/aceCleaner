@@ -37,6 +37,7 @@
     <string name="network_test">Ukuhlolwa kwenethiwekhi</string>
     <string name="feature_coming_soon">Lesi sici sizotholakala maduze</string>
     <string name="settings">Izilungiselelo</string>
+    <string name="settings_version">Inguqulo</string>
     <string name="notification_battery">Ibhethri</string>
     <string name="notification_clean_up">Hlanza</string>
     <string name="clean_cache_now">Hlanza i-cache manje</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Susa ukukhetha isithombe</string>
     <string name="string_photo_load_failed">Ayikwazanga ukulayisha isithombe</string>
     <string name="string_home_used_memory">Imemori esetshenzisiwe</string>
+    <string name="string_home_notification_prompt_title">Vula izaziso</string>
+    <string name="string_home_notification_prompt_message">Vumela i-%1$s ukuthi ikuthumelele izikhumbuzi</string>
+    <string name="string_home_notification_prompt_enable">Vula manje</string>
+    <string name="string_home_notification_example_photos">🧹 Susa u-1.2 GB wezithombe ezingadingekile ukuze uvule isikhala</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 Kusetshenziswa u-80% we-RAM. Hlanza manje</string>
+    <string name="string_home_notification_example_junk">🚀 Sekunqwabelene u-1.35 GB wamafayela angadingekile. Wasuse manje</string>
 </resources>

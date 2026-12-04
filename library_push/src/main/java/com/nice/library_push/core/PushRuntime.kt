@@ -11,8 +11,11 @@ import com.nice.library_push.business.PushTemplates
 import com.nice.library_push.business.PushBusinessStore
 import com.nice.library_push.config.PushConfig
 import com.nice.library_push.config.PushConfigParser
+import com.nice.library_push.config.PushDisplayMode
+import com.nice.library_push.config.PushTemplateSpec
 import com.nice.library_push.display.PushPresenter
 import com.nice.library_push.display.PushImageLoader
+import com.nice.library_push.R
 import com.google.firebase.messaging.FirebaseMessaging
 import com.nice.library_push.triggers.PushTriggerRegistry
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +28,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.Calendar
+import java.util.Date
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Locale
 import kotlin.random.Random
 
 internal class PushRuntime(
@@ -37,11 +44,12 @@ internal class PushRuntime(
     private val isOrganic: () -> Boolean,
     private val tokenCallback: (String) -> Unit,
     private val topic: String?,
+    private val enableTriggers: Boolean,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val prefs = application.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val presenter = PushPresenter(application)
-    private val triggers = PushTriggerRegistry(application, ::trigger)
+    private val triggers = PushTriggerRegistry(application, ::trigger, enableTriggers)
     private val business = PushBusinessStore(application)
     private val templates = (PushTemplates.defaults(business::weather, business::nextNews, business::recordNewsShown) + extraTemplates)
         .associateBy(PushTemplate::type)
@@ -84,7 +92,82 @@ internal class PushRuntime(
     }
 
     fun trigger(event: PushEvent) {
+        if (!enableTriggers) return
         scope.launch { displayMutex.withLock { show(event) } }
+    }
+
+    fun postTestNotification(scene: String, style: PushStyle, onResult: (PushTestNotificationResult) -> Unit) {
+        scope.launch {
+            val result = if (scene !in com.nice.library_push.config.PushScene.ALL) {
+                PushTestNotificationResult.FAILED
+            } else if (!presenter.canDisplay(PushDisplayMode.NOTIFICATION)) {
+                PushTestNotificationResult.BLOCKED
+            } else {
+                val now = Date()
+                val locale = application.resources.configuration.locales[0] ?: Locale.getDefault()
+                val date = DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(now)
+                val content = when (style) {
+                    PushStyle.DEFAULT -> PushContent(
+                        title = application.getString(R.string.nice_push_test_title),
+                        body = application.getString(R.string.nice_push_test_body),
+                        button = application.getString(R.string.nice_push_open),
+                    )
+                    PushStyle.CALENDAR -> PushContent(
+                        title = application.getString(R.string.string_push_calendar_today),
+                        body = application.getString(R.string.string_push_calendar_summary),
+                        button = application.getString(R.string.string_push_calendar_action),
+                        style = PushStyle.CALENDAR,
+                        label = application.getString(R.string.string_push_calendar_today),
+                        date = date,
+                        day = SimpleDateFormat("d", locale).format(now),
+                        weekday = SimpleDateFormat("EEEE", locale).format(now),
+                    )
+                    PushStyle.WEATHER -> PushContent(
+                        title = application.getString(R.string.string_nice_push_test_weather_title),
+                        body = application.getString(R.string.string_nice_push_test_weather_body),
+                        button = application.getString(R.string.string_push_weather_action),
+                        style = PushStyle.WEATHER,
+                        label = application.getString(R.string.string_nice_push_test_weather_label),
+                        date = date,
+                        weatherCondition = WeatherCondition.CLEAR,
+                    )
+                    PushStyle.NEWS -> PushContent(
+                        title = application.getString(R.string.string_nice_push_test_news_title),
+                        body = application.getString(R.string.string_nice_push_test_news_body),
+                        button = application.getString(R.string.string_push_news_read),
+                        style = PushStyle.NEWS,
+                        label = application.getString(R.string.string_push_news_label),
+                        date = date,
+                    )
+                }
+                val spec = PushTemplateSpec(
+                    tempId = TEST_TEMP_ID,
+                    contentId = TEST_CONTENT_ID,
+                    type = "default",
+                    showClose = true,
+                )
+                val click = PushClick(
+                    scene = scene,
+                    tempId = TEST_TEMP_ID,
+                    contentId = TEST_CONTENT_ID,
+                    action = "content",
+                    target = "",
+                    type = "default",
+                )
+                if (runCatching {
+                        presenter.show(
+                            id = TEST_NOTIFICATION_ID,
+                            content = content,
+                            spec = spec,
+                            mode = PushDisplayMode.NOTIFICATION,
+                            channelName = application.getString(R.string.nice_push_updates),
+                            click = click,
+                        )
+                    }.getOrDefault(false)
+                ) PushTestNotificationResult.POSTED else PushTestNotificationResult.FAILED
+            }
+            withContext(Dispatchers.Main.immediate) { onResult(result) }
+        }
     }
 
     fun setWeather(value: PushWeatherData?) { business.setWeather(value) }
@@ -218,6 +301,9 @@ internal class PushRuntime(
     companion object {
         private const val PREFS = "nice_push_library"
         private const val CONFIG_KEY = "last_good_config"
+        private const val TEST_TEMP_ID = 9_901
+        private const val TEST_CONTENT_ID = 9_901
+        private const val TEST_NOTIFICATION_ID = 9_901
 
         fun openAppFallback(context: Context) {
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {

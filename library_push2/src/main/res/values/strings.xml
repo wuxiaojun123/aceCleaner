@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="string_push2_entry" translatable="false">Preview notification layouts · library_push2</string>
+    <string name="string_push2_choose_scene" translatable="false">Choose a notification scene</string>
+    <string name="string_push2_choose_style" translatable="false">Choose a notification style</string>
+    <string name="string_push2_ram_percent" translatable="false">%1$d%%</string>
+    <string name="string_push2_clear" translatable="false">Clear previews</string>
+    <string name="string_push2_posted" translatable="false">Preview sent. Open the notification shade.</string>
+    <string name="string_push2_blocked" translatable="false">Notification permission or the preview channel is disabled.</string>
+    <string name="string_push2_error" translatable="false">Unable to post the preview.</string>
+    <string name="string_push2_permission" translatable="false">Enable notifications to preview system notifications.</string>
+    <string name="string_push2_sender" translatable="false">Push preview</string>
+    <string name="string_push2_recipient" translatable="false">Test device</string>
+    <string name="string_push2_removed" translatable="false">Android accepted this preview, but it is no longer in the notification shade. If Phone Clean Fix is blocking AceClean, remove AceClean from its blocked apps to see the system notification.</string>
+    <string name="string_push2_listener_settings" translatable="false">Notification access</string>
+    <string name="string_push2_notification_settings" translatable="false">Notification settings</string>
+    <string name="string_push2_preview_details" translatable="false">%1$s\n%2$s\nAction: %3$s\n\n%4$s</string>
+    <string name="string_push2_custom_details" translatable="false">%1$s\n%2$s</string>
+    <string name="string_push2_preview_title" translatable="false">Test · %1$s</string>
+    <string name="string_push2_preview_body" translatable="false">Sample data · %1$s</string>
+    <string name="string_push2_default_style" translatable="false">Recommended</string>
+    <string name="string_push2_system" translatable="false">System</string>
+    <string name="string_push2_messaging" translatable="false">Messaging</string>
+    <string name="string_push2_custom" translatable="false">Custom card</string>
+    <string name="string_push2_event" translatable="false">Preview · Device events</string>
+    <string name="string_push2_polling" translatable="false">Preview · Periodic reminders</string>
+    <string name="string_push2_persistent" translatable="false">Preview · Persistent shortcuts</string>
+    <string name="string_push2_version" translatable="false">Preview · Version updates</string>
+    <string name="string_push2_summary" translatable="false">Preview · Interception summary</string>
+    <string name="string_push2_clean" translatable="false">Clean</string>
+    <string name="string_push2_delete" translatable="false">Delete</string>
+    <string name="string_push2_update" translatable="false">Update</string>
+    <string name="string_push2_recover" translatable="false">Recover</string>
+    <string name="string_push2_view" translatable="false">View</string>
+    <string name="string_push2_shortcut_apps" translatable="false">Apps</string>
+    <string name="string_push2_shortcut_photos" translatable="false">Photos</string>
+    <string name="string_push2_shortcut_ram" translatable="false">RAM</string>
+    <string name="string_push2_shortcut_junk" translatable="false">Junk Clean</string>
+    <string name="string_push2_shortcut_manage" translatable="false">Manage</string>
+    <string name="string_push2_app_installed_label" translatable="false">App installed</string>
+    <string name="string_push2_app_installed_title" translatable="false">Remove leftover installers</string>
+    <string name="string_push2_app_installed_body" translatable="false">Demo Notes was installed. Review older installation packages.</string>
+    <string name="string_push2_app_uninstalled_label" translatable="false">App uninstalled</string>
+    <string name="string_push2_app_uninstalled_title" translatable="false">App removed</string>
+    <string name="string_push2_app_uninstalled_body" translatable="false">Demo Notes was uninstalled. Check whether any files remain.</string>
+    <string name="string_push2_charge_start_label" translatable="false">Charging started</string>
+    <string name="string_push2_charge_start_title" translatable="false">Charging · 42 min to full</string>
+    <string name="string_push2_charge_start_body" translatable="false">Open battery information to check the charging status.</string>
+    <string name="string_push2_charge_full_label" translatable="false">Battery full</string>
+    <string name="string_push2_charge_full_title" translatable="false">Battery fully charged</string>
+    <string name="string_push2_charge_full_body" translatable="false">Charging took 1 hr 12 min. View battery details.</string>
+    <string name="string_push2_charge_disconnected_label" translatable="false">Charger disconnected</string>
+    <string name="string_push2_charge_disconnected_title" translatable="false">Charging stopped</string>
+    <string name="string_push2_charge_disconnected_body" translatable="false">Battery remaining: 76%. View battery details.</string>
+    <string name="string_push2_battery_low_label" translatable="false">Low battery</string>
+    <string name="string_push2_battery_low_title" translatable="false">Battery is low</string>
+    <string name="string_push2_battery_low_body" translatable="false" formatted="false">18% battery remaining. Open battery information.</string>
+    <string name="string_push2_screenshot_label" translatable="false">New screenshot</string>
+    <string name="string_push2_screenshot_title" translatable="false">Screenshot saved</string>
+    <string name="string_push2_screenshot_body" translatable="false">Review the new 2.4 MB screenshot.</string>
+    <string name="string_push2_wifi_connected_label" translatable="false">Wi-Fi connected</string>
+    <string name="string_push2_wifi_connected_title" translatable="false">Wi-Fi connected</string>
+    <string name="string_push2_wifi_connected_body" translatable="false">Check your mobile data usage today.</string>
+    <string name="string_push2_wifi_disconnected_label" translatable="false">Wi-Fi disconnected</string>
+    <string name="string_push2_wifi_disconnected_title" translatable="false">Wi-Fi disconnected</string>
+    <string name="string_push2_wifi_disconnected_body" translatable="false">Open Network Traffic to review data usage.</string>
+    <string name="string_push2_poll_trash_label" translatable="false">Poll · junk</string>
+    <string name="string_push2_poll_trash_title" translatable="false">Junk cleanup</string>
+    <string name="string_push2_poll_trash_body" translatable="false">128 MB of files are available for review.</string>
+    <string name="string_push2_poll_ram_label" translatable="false">Poll · RAM</string>
+    <string name="string_push2_poll_ram_title" translatable="false">Check memory usage</string>
+    <string name="string_push2_poll_ram_body" translatable="false">RAM is 78% in use. Open RAM Status.</string>
+    <string name="string_push2_poll_battery_label" translatable="false">Poll · battery drain</string>
+    <string name="string_push2_poll_battery_title" translatable="false">Battery usage</string>
+    <string name="string_push2_poll_battery_body" translatable="false">Demo Maps used power in the background. Review battery information.</string>
+    <string name="string_push2_poll_images_label" translatable="false">Poll · photo cleanup</string>
+    <string name="string_push2_poll_images_title" translatable="false">Review your gallery</string>
+    <string name="string_push2_poll_images_body" translatable="false">24 MB of screenshots are available for review.</string>
+    <string name="string_push2_poll_photo_recovery_label" translatable="false">Poll · photo recovery</string>
+    <string name="string_push2_poll_photo_recovery_title" translatable="false">Photo recovery</string>
+    <string name="string_push2_poll_photo_recovery_body" translatable="false">12 photos are available in this recovery preview.</string>
+    <string name="string_push2_poll_video_recovery_label" translatable="false">Poll · video recovery</string>
+    <string name="string_push2_poll_video_recovery_title" translatable="false">Video recovery</string>
+    <string name="string_push2_poll_video_recovery_body" translatable="false">3 videos are available in this recovery preview.</string>
+    <string name="string_push2_poll_audio_recovery_label" translatable="false">Poll · audio recovery</string>
+    <string name="string_push2_poll_audio_recovery_title" translatable="false">Audio recovery</string>
+    <string name="string_push2_poll_audio_recovery_body" translatable="false">5 audio files are available in this recovery preview.</string>
+    <string name="string_push2_poll_document_recovery_label" translatable="false">Poll · document recovery</string>
+    <string name="string_push2_poll_document_recovery_title" translatable="false">Document recovery</string>
+    <string name="string_push2_poll_document_recovery_body" translatable="false">8 documents are available in this recovery preview.</string>
+    <string name="string_push2_persistent_label" translatable="false">Persistent shortcuts</string>
+    <string name="string_push2_persistent_title" translatable="false">Cleaner shortcuts</string>
+    <string name="string_push2_persistent_body" translatable="false">Open Clean Up, App Manager, Screenshot Cleaner or RAM Status.</string>
+    <string name="string_push2_version_label" translatable="false">Version update</string>
+    <string name="string_push2_version_title" translatable="false">New version available</string>
+    <string name="string_push2_version_body" translatable="false">Version 2.0 is available in this preview.</string>
+    <string name="string_push2_first_trash_junk_label" translatable="false">First background · junk found</string>
+    <string name="string_push2_first_trash_junk_title" translatable="false">Junk cleanup</string>
+    <string name="string_push2_first_trash_junk_body" translatable="false">128 MB of files are available for review.</string>
+    <string name="string_push2_first_trash_empty_label" translatable="false">First background · no junk</string>
+    <string name="string_push2_first_trash_empty_title" translatable="false">Cleanup reminder</string>
+    <string name="string_push2_first_trash_empty_body" translatable="false">Check for removable files whenever you need.</string>
+    <string name="string_push2_first_trash_routine_label" translatable="false">First background · storage</string>
+    <string name="string_push2_first_trash_routine_title" translatable="false">Storage check</string>
+    <string name="string_push2_first_trash_routine_body" translatable="false">82% of storage is in use. Open Clean Up to review files.</string>
+    <string name="string_push2_first_ram_label" translatable="false">First background · RAM</string>
+    <string name="string_push2_first_ram_title" translatable="false">Memory check</string>
+    <string name="string_push2_first_ram_body" translatable="false">RAM is 78% in use. Open RAM Status.</string>
+    <string name="string_push2_first_screenshot_label" translatable="false">First background · screenshots</string>
+    <string name="string_push2_first_screenshot_title" translatable="false">Screenshot Cleaner</string>
+    <string name="string_push2_first_screenshot_body" translatable="false">Review 24 MB of screenshots.</string>
+    <string name="string_push2_first_photos_label" translatable="false">First background · duplicates</string>
+    <string name="string_push2_first_photos_title" translatable="false">Duplicate photos</string>
+    <string name="string_push2_first_photos_body" translatable="false">Review 16 duplicate photos.</string>
+    <string name="string_push2_first_large_label" translatable="false">First background · large files</string>
+    <string name="string_push2_first_large_title" translatable="false">Large files</string>
+    <string name="string_push2_first_large_body" translatable="false">Review 510 MB of large files.</string>
+    <string name="string_push2_first_video_label" translatable="false">First background · videos</string>
+    <string name="string_push2_first_video_title" translatable="false">Video Cleaner</string>
+    <string name="string_push2_first_video_body" translatable="false">Review 240 MB of video files.</string>
+    <string name="string_push2_summary_label" translatable="false">Notification interception summary</string>
+    <string name="string_push2_summary_title" translatable="false">Notification summary</string>
+    <string name="string_push2_summary_body" translatable="false">6 notifications from 3 apps were intercepted in this preview.</string>
+
+    <string name="string_push_battery_title">Battery Info</string>
+    <string name="string_push_battery_remaining">Battery remaining: %1$d%%</string>
+    <string name="nice_push_close">Close</string>
+    <string name="nice_push_image">Notification image</string>
+    <string name="nice_push_updates">Updates</string>
+    <string name="string_nice_push_test_entry" translatable="false">Test configured push · library_push2</string>
+    <string name="string_nice_push_test_title" translatable="false">Library Push 2 test notification</string>
+    <string name="string_nice_push_test_body" translatable="false">This notification was sent by library_push2.</string>
+    <string name="string_nice_push_test_posted" translatable="false">library_push2 test notification sent. Check the notification shade.</string>
+    <string name="string_nice_push_test_blocked" translatable="false">Allow notifications for AceClean to test library_push2.</string>
+    <string name="string_nice_push_test_failed" translatable="false">library_push2 could not send the test notification.</string>
+    <string name="string_nice_push_test_uninitialized" translatable="false">library_push2 is not initialized.</string>
+    <string name="string_nice_push_test_choose_scene" translatable="false">Choose a configured push scene</string>
+    <string name="string_nice_push_test_choose_style" translatable="false">Choose a notification style</string>
+    <string name="string_nice_push_test_choose_template" translatable="false">Choose a configured push template</string>
+    <string name="string_nice_push_test_template_option" translatable="false">%1$s (template %2$d, variant %3$d, content %4$d)</string>
+    <string name="string_nice_push_test_unavailable" translatable="false">This production template is unavailable because its required content is missing.</string>
+    <string name="string_nice_push_test_style_default" translatable="false">Default</string>
+    <string name="string_nice_push_test_style_calendar" translatable="false">Calendar</string>
+    <string name="string_nice_push_test_style_weather" translatable="false">Weather</string>
+    <string name="string_nice_push_test_style_news" translatable="false">News</string>
+    <string name="string_nice_push_test_scene_unlock" translatable="false">Unlock (ul)</string>
+    <string name="string_nice_push_test_scene_timer" translatable="false">Timer (ta)</string>
+    <string name="string_nice_push_test_scene_background" translatable="false">Background (ab)</string>
+    <string name="string_nice_push_test_scene_package" translatable="false">App installed or removed (pkg)</string>
+    <string name="string_nice_push_test_scene_wifi" translatable="false">Wi-Fi changed (wifi)</string>
+    <string name="string_nice_push_test_scene_screenshot" translatable="false">Screenshot saved (rq)</string>
+    <string name="string_nice_push_test_scene_battery" translatable="false">Battery changed (dc)</string>
+    <string name="string_nice_push_test_scene_app" translatable="false">App activity (app)</string>
+    <string name="string_nice_push_test_scene_file" translatable="false">File changed (file)</string>
+    <string name="string_nice_push_test_weather_title" translatable="false">Weather preview</string>
+    <string name="string_nice_push_test_weather_body" translatable="false">Clear skies for your sample forecast.</string>
+    <string name="string_nice_push_test_weather_label" translatable="false">Demo location · 22°</string>
+    <string name="string_nice_push_test_news_title" translatable="false">News preview</string>
+    <string name="string_nice_push_test_news_body" translatable="false">This is a sample library_push news notification.</string>
+    <string name="nice_push_stay_channel">Quick access</string>
+    <string name="nice_push_file_update">Document update</string>
+    <string name="nice_push_file_changed">A document changed</string>
+    <string name="nice_push_file_new">New document</string>
+    <string name="nice_push_file_removed">Document removed</string>
+    <string name="nice_push_screenshot_saved">Screenshot saved</string>
+    <string name="nice_push_news">News</string>
+    <string name="nice_push_web">Open page</string>
+    <string name="nice_push_video">Video</string>
+    <string name="nice_push_social">Social</string>
+    <string name="nice_push_open">Open</string>
+    <string name="nice_push_read">Read</string>
+    <string name="nice_push_view">View</string>
+    <string name="nice_push_watch">Watch</string>
+    <string name="string_push_calendar_today">TODAY</string>
+    <string name="string_push_calendar_summary">Your daily overview is ready</string>
+    <string name="string_push_calendar_action">View today</string>
+    <string name="string_push_weather_action">View weather</string>
+    <string name="string_push_news_label">Latest news</string>
+    <string name="string_push_news_read">Read story</string>
+    <string name="string_push_close_symbol">×</string>
+    <string name="string_push_back">Back</string>
+    <string name="string_push_news_loading">Loading article…</string>
+    <string name="string_push_news_error">This article could not be loaded. Please try again.</string>
+    <string name="string_push_retry">Retry</string>
+    <string name="string_push_news_reader">News</string>
+    <string name="string_push_stay_description" translatable="false">Displays a shortcut notification started by the app.</string>
+
+</resources>

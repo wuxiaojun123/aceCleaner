@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CLASSES = [
     ROOT / "app/build/intermediates/classes/release/transformReleaseClassesWithAsm/dirs",
     ROOT / "library_ad_sdk/build/tmp/kotlin-classes/release",
-    ROOT / "library_push/build/tmp/kotlin-classes/release",
+    ROOT / "library_push2/build/tmp/kotlin-classes/release",
     ROOT / "library_float/build/tmp/kotlin-classes/release",
 ]
 

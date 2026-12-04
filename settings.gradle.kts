@@ -23,5 +23,7 @@ dependencyResolutionManagement {
 rootProject.name = "AceClean"
 include(":app")
 include(":library_ad_sdk")
+// Legacy push module is available to the app's optional debug test entry only.
 include(":library_push")
+include(":library_push2")
 include(":library_float")

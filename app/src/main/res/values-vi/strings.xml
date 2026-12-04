@@ -37,6 +37,7 @@
     <string name="network_test">Kiểm tra mạng</string>
     <string name="feature_coming_soon">Tính năng này sắp ra mắt</string>
     <string name="settings">Cài đặt</string>
+    <string name="settings_version">Phiên bản</string>
     <string name="notification_battery">Pin</string>
     <string name="notification_clean_up">Dọn dẹp</string>
     <string name="clean_cache_now">Dọn bộ nhớ đệm ngay</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Bỏ chọn ảnh</string>
     <string name="string_photo_load_failed">Không thể tải ảnh</string>
     <string name="string_home_used_memory">Bộ nhớ đã dùng</string>
+    <string name="string_home_notification_prompt_title">Bật thông báo</string>
+    <string name="string_home_notification_prompt_message">Cho phép %1$s gửi lời nhắc cho bạn</string>
+    <string name="string_home_notification_prompt_enable">Bật ngay</string>
+    <string name="string_home_notification_example_photos">🧹 Xóa 1,2 GB ảnh không cần thiết để giải phóng dung lượng</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 Đã dùng 80% RAM. Dọn ngay</string>
+    <string name="string_home_notification_example_junk">🚀 Đã tích tụ 1,35 GB tệp rác. Xóa ngay</string>
 </resources>

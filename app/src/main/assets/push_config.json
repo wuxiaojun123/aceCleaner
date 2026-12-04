@@ -17,9 +17,7 @@
       "dcm": 2,
       "display_type": 1,
       "temps": [
-        { "tempId": 904, "wgt": 100, "cx": 1 },
-        { "tempId": 905, "wgt": 100, "cx": 1 },
-        { "tempId": 910, "wgt": 100, "cx": 1 }
+        { "tempId": 960, "type": "aceclean_scene", "target": "clean_up", "wgt": 100, "cx": 1 }
       ]
     },
     "wifi": {
@@ -28,9 +26,8 @@
       "dcm": 10,
       "display_type": 1,
       "temps": [
-        { "tempId": 904, "wgt": 100, "cx": 1 },
-        { "tempId": 905, "wgt": 100, "cx": 1 },
-        { "tempId": 910, "wgt": 100, "cx": 1 }
+        { "tempId": 960, "type": "aceclean_scene", "subType": 1, "target": "network", "wgt": 100, "cx": 1 },
+        { "tempId": 960, "type": "aceclean_scene", "subType": 2, "target": "network", "wgt": 100, "cx": 1 }
       ]
     },
     "dc": {
@@ -60,9 +57,8 @@
       "dcm": 10,
       "display_type": 1,
       "temps": [
-        { "tempId": 904, "wgt": 100, "cx": 1 },
-        { "tempId": 905, "wgt": 100, "cx": 1 },
-        { "tempId": 910, "wgt": 100, "cx": 1 }
+        { "tempId": 960, "type": "aceclean_scene", "subType": 1, "target": "apps", "wgt": 100, "cx": 1 },
+        { "tempId": 960, "type": "aceclean_scene", "subType": 2, "target": "clean_up", "wgt": 100, "cx": 1 }
       ]
     },
     "ul": {
@@ -71,9 +67,7 @@
       "dcm": 2,
       "display_type": 1,
       "temps": [
-        { "tempId": 904, "wgt": 100, "cx": 1 },
-        { "tempId": 905, "wgt": 100, "cx": 1 },
-        { "tempId": 910, "wgt": 100, "cx": 1 }
+        { "tempId": 960, "type": "aceclean_scene", "target": "clean_up", "wgt": 100, "cx": 1 }
       ]
     },
     "ta": {
@@ -82,9 +76,7 @@
       "dcm": 2,
       "display_type": 1,
       "temps": [
-        { "tempId": 904, "wgt": 100, "cx": 1 },
-        { "tempId": 905, "wgt": 100, "cx": 1 },
-        { "tempId": 910, "wgt": 100, "cx": 1 }
+        { "tempId": 960, "type": "aceclean_scene", "target": "clean_up", "wgt": 100, "cx": 1 }
       ]
     },
     "app": {
@@ -93,9 +85,7 @@
       "dcm": 2,
       "display_type": 1,
       "temps": [
-        { "tempId": 904, "wgt": 100, "cx": 1 },
-        { "tempId": 905, "wgt": 100, "cx": 1 },
-        { "tempId": 910, "wgt": 100, "cx": 1 }
+        { "tempId": 960, "type": "aceclean_scene", "target": "apps", "wgt": 100, "cx": 1 }
       ]
     }
   }

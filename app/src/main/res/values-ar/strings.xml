@@ -37,6 +37,7 @@
     <string name="network_test">اختبار الشبكة</string>
     <string name="feature_coming_soon">هذه الميزة قادمة قريبًا</string>
     <string name="settings">الإعدادات</string>
+    <string name="settings_version">الإصدار</string>
     <string name="notification_battery">البطارية</string>
     <string name="notification_clean_up">تنظيف</string>
     <string name="clean_cache_now">مسح ذاكرة التخزين المؤقت الآن</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">إلغاء تحديد الصورة</string>
     <string name="string_photo_load_failed">تعذّر تحميل الصورة</string>
     <string name="string_home_used_memory">الذاكرة المستخدمة</string>
+    <string name="string_home_notification_prompt_title">تفعيل الإشعارات</string>
+    <string name="string_home_notification_prompt_message">اسمح لتطبيق %1$s بإرسال تذكيرات إليك</string>
+    <string name="string_home_notification_prompt_enable">تفعيل الآن</string>
+    <string name="string_home_notification_example_photos">🧹 احذف 1.2 غيغابايت من الصور غير الضرورية لإخلاء مساحة</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 استخدام الذاكرة العشوائية 80٪. نظّف الآن</string>
+    <string name="string_home_notification_example_junk">🚀 تراكمت ملفات غير ضرورية بحجم 1.35 غيغابايت. امسحها الآن</string>
 </resources>

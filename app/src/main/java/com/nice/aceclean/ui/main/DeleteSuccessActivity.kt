@@ -1,22 +1,36 @@
 package com.nice.aceclean.ui.main
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.graphics.Rect
+import android.provider.Settings
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
+import androidx.core.view.doOnLayout
+import androidx.core.widget.NestedScrollView
 import com.nice.aceclean.ad.AppAdManager
 import com.nice.aceclean.ad.HotStartManager
 import com.nice.aceclean.util.LogUtils
 import com.nice.library_ad_sdk.AdSdkManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -27,6 +41,7 @@ import com.nice.aceclean.analytics.setTrackedClickListener
 import com.nice.aceclean.databinding.ActivityDeleteSuccessBinding
 import com.nice.aceclean.databinding.ItemDeleteSuccessFeatureBinding
 import com.nice.aceclean.ui.base.BaseActivity
+import com.nice.aceclean.ui.widget.createTapHandAnimator
 import com.nice.aceclean.util.DeviceStats
 import com.nice.aceclean.util.EventUtils
 
@@ -41,6 +56,12 @@ class DeleteSuccessActivity : BaseActivity<ActivityDeleteSuccessBinding>(
     private var presentingAd = false
 
     override fun initViews() {
+        binding.deleteSuccessFireworks.restorePlayTime(
+            savedStateRegistry.consumeRestoredStateForKey(FIREWORKS_STATE)?.getLong("play_time") ?: 0L,
+        )
+        savedStateRegistry.registerSavedStateProvider(FIREWORKS_STATE) {
+            Bundle().apply { putLong("play_time", binding.deleteSuccessFireworks.playTime) }
+        }
         val restored = savedStateRegistry.consumeRestoredStateForKey(AD_STATE)
         adGate = DeleteSuccessAdGate(
             entryAttempted = restored?.getBoolean("entry_attempted") ?: false,
@@ -100,6 +121,8 @@ class DeleteSuccessActivity : BaseActivity<ActivityDeleteSuccessBinding>(
         )
         binding.deleteSuccessBack.setTrackedClickListener(EventUtils.CLICK_DELETE_SUCCESS_BACK) { handleBack() }
         binding.deleteSuccessTryNow.setTrackedClickListener(EventUtils.CLICK_DELETE_SUCCESS_TRY) { openFeature(recommended) }
+        observeTryNowPulse()
+        observeTryNowHand()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = handleBack()
         })
@@ -107,6 +130,97 @@ class DeleteSuccessActivity : BaseActivity<ActivityDeleteSuccessBinding>(
 
     override fun initData() {
         executeAdAction(adGate.onEnter())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!adGate.backRequested && !adGate.finished) binding.deleteSuccessFireworks.resumePlayback()
+    }
+
+    override fun onPause() {
+        binding.deleteSuccessFireworks.pausePlayback()
+        super.onPause()
+    }
+
+    private fun observeTryNowPulse() {
+        val button = binding.deleteSuccessTryNow
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val visibleBounds = Rect()
+                val pulse = ObjectAnimator.ofPropertyValuesHolder(
+                    button,
+                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.055f, 1f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.055f, 1f),
+                ).apply {
+                    duration = 900L
+                    interpolator = AccelerateDecelerateInterpolator()
+                }
+                try {
+                    delay(550L)
+                    while (!isFinishing && !adGate.finished && !adGate.backRequested) {
+                        val motionEnabled = Settings.Global.getFloat(
+                            contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+                        ) > 0f
+                        if (motionEnabled && !presentingAd && button.isShown &&
+                            button.getLocalVisibleRect(visibleBounds) && visibleBounds.height() == button.height &&
+                            !pulse.isRunning
+                        ) {
+                            button.pivotY = button.height.toFloat()
+                            pulse.start()
+                        }
+                        delay(2_000L)
+                    }
+                } finally {
+                    pulse.cancel()
+                    button.scaleX = 1f
+                    button.scaleY = 1f
+                }
+            }
+        }
+    }
+
+    private fun observeTryNowHand() {
+        val button = binding.deleteSuccessTryNow
+        val hand = binding.deleteSuccessTryNowHand
+        val scroll = binding.deleteSuccessScroll
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                binding.deleteSuccessFireworks.playbackFinished.first { it }
+                val rtl = hand.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                hand.scaleX = if (rtl) -1f else 1f
+                val animator = createTapHandAnimator(hand, rtl)
+                val visibleBounds = Rect()
+                val motionEnabled = Settings.Global.getFloat(
+                    contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+                ) > 0f
+
+                fun updateHand() {
+                    val show = !isFinishing && !presentingAd && !adGate.finished && !adGate.backRequested &&
+                        button.isShown && button.getLocalVisibleRect(visibleBounds) &&
+                        visibleBounds.height() == button.height
+                    hand.visibility = if (show) View.VISIBLE else View.INVISIBLE
+                    if (show && motionEnabled) {
+                        if (!animator.isStarted) animator.start()
+                    } else {
+                        animator.cancel()
+                        hand.translationX = 0f
+                        hand.translationY = 0f
+                    }
+                }
+
+                scroll.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, _, _, _ -> updateHand() })
+                try {
+                    button.doOnLayout { if (isActive) updateHand() }
+                    awaitCancellation()
+                } finally {
+                    scroll.setOnScrollChangeListener(null as NestedScrollView.OnScrollChangeListener?)
+                    animator.cancel()
+                    hand.translationX = 0f
+                    hand.translationY = 0f
+                    hand.visibility = View.INVISIBLE
+                }
+            }
+        }
     }
 
     private fun handleBack() {
@@ -254,6 +368,7 @@ class DeleteSuccessActivity : BaseActivity<ActivityDeleteSuccessBinding>(
     companion object {
         private const val TAG = "DeleteSuccessAd"
         private const val AD_STATE = "delete_success_ad"
+        private const val FIREWORKS_STATE = "delete_success_fireworks"
         private const val EXTRA_REMOVED_COUNT = "removed_count"
         private const val EXTRA_FREED_BYTES = "freed_bytes"
         private const val EXTRA_FEATURE_ICON = "feature_icon"

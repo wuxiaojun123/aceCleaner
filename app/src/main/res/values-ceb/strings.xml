@@ -37,6 +37,7 @@
     <string name="network_test">Pagsulay sa Network</string>
     <string name="feature_coming_soon">Moabot ra sa dili madugay kini nga feature</string>
     <string name="settings">Mga Setting</string>
+    <string name="settings_version">Bersyon</string>
     <string name="notification_battery">Baterya</string>
     <string name="notification_clean_up">Limpyo</string>
     <string name="clean_cache_now">Limpyohi ang Cache Karon</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Tangtanga ang pagpili sa litrato</string>
     <string name="string_photo_load_failed">Dili ma-load ang litrato</string>
     <string name="string_home_used_memory">Gigamit nga memorya</string>
+    <string name="string_home_notification_prompt_title">I-on ang mga pahibalo</string>
+    <string name="string_home_notification_prompt_message">Tugoti ang %1$s nga magpadala kanimo og mga pahinumdom</string>
+    <string name="string_home_notification_prompt_enable">I-on karon</string>
+    <string name="string_home_notification_example_photos">🧹 Tangtanga ang 1.2 GB nga dili kinahanglang mga litrato aron makaluwag og espasyo</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 80% na ang gigamit nga RAM. Limpyohi karon</string>
+    <string name="string_home_notification_example_junk">🚀 Natigom ang 1.35 GB nga basura. Tangtanga kini karon</string>
 </resources>

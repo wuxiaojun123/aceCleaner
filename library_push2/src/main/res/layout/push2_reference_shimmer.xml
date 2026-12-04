@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ViewFlipper android:id="@+id/push2_ref_vf_bell_shimmer" android:layout_width="match_parent" android:layout_height="match_parent" android:flipInterval="40" android:autoStart="true"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_49" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_50" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_51" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_52" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_53" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_54" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_55" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_56" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_57" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_58" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_59" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_60" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_61" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_62" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_63" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_64" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_65" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_66" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_67" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_68" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_69" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_70" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_71" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_72" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_73" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_74" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_75" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_76" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_77" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_78" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_79" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_80" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_81" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_82" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_83" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_84" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_85" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_86" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_87" android:scaleType="centerCrop" android:contentDescription="@null" />
+    <android.widget.ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/push2_ref_pcf_88" android:scaleType="centerCrop" android:contentDescription="@null" />
+</ViewFlipper>

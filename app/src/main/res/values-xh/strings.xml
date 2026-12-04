@@ -37,6 +37,7 @@
     <string name="network_test">Uvavanyo lwenethiwekhi</string>
     <string name="feature_coming_soon">Eli nqaku liza kufumaneka kungekudala</string>
     <string name="settings">Iisetingi</string>
+    <string name="settings_version">Inguqulelo</string>
     <string name="notification_battery">Ibhetri</string>
     <string name="notification_clean_up">Coca</string>
     <string name="clean_cache_now">Coca i-cache ngoku</string>
@@ -450,4 +451,10 @@
     <string name="string_photo_deselect">Susa ukhetho lwefoto</string>
     <string name="string_photo_load_failed">Ayikwazanga ukulayisha ifoto</string>
     <string name="string_home_used_memory">Imemori esetyenzisiweyo</string>
+    <string name="string_home_notification_prompt_title">Vula izaziso</string>
+    <string name="string_home_notification_prompt_message">Vumela i-%1$s ikuthumelele izikhumbuzo</string>
+    <string name="string_home_notification_prompt_enable">Vula ngoku</string>
+    <string name="string_home_notification_example_photos">🧹 Cima i-1.2 GB yeefoto ezingafunekiyo ukuze uvule indawo</string>
+    <string name="string_home_notification_example_ram" formatted="false">📢 Kusetyenziswa i-80% ye-RAM. Coca ngoku</string>
+    <string name="string_home_notification_example_junk">🚀 Kuqokeleleke i-1.35 GB yeefayile ezingafunekiyo. Zicime ngoku</string>
 </resources>

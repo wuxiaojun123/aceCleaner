@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.nice.aceclean.R
 import com.nice.aceclean.permission.PermissionRequestAnalytics
+import com.nice.aceclean.permission.NotificationPermissionHistory
 import com.nice.aceclean.analytics.setTrackedClickListener
 import com.nice.aceclean.databinding.OnboardingActivityOverlayPermissionGuideBinding
 import com.nice.aceclean.ui.main.SplashActivity
@@ -23,6 +24,7 @@ class OverlayPermissionGuideActivity : BaseOnboardingActivity<OnboardingActivity
     private val notificationAnalytics = PermissionRequestAnalytics(this, PermissionRequestAnalytics.Type.POST_NOTIFICATIONS)
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationAnalytics.result(granted)
+        NotificationPermissionHistory.recordResult(this, granted)
     }
     private val overlayPermission = OnboardingSettingsPermission(
         this,
@@ -35,7 +37,6 @@ class OverlayPermissionGuideActivity : BaseOnboardingActivity<OnboardingActivity
     }
 
     override fun initOnboardingViews() {
-        trackOnboardingAnimation(binding.allowButton)
         trackOnboardingAnimation(binding.guideAnimation)
         overlayPermission.restorePendingRequest()
         binding.skipButton.setTrackedClickListener(EventUtils.CLICK_OVERLAY_GUIDE_SKIP) { continueToSplash() }
