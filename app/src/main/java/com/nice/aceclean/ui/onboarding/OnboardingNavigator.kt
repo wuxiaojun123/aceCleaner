@@ -10,8 +10,8 @@ internal object OnboardingNavigator {
     fun intent(context: Context, step: OnboardingStep): Intent = Intent(context, destination(step))
 
     fun destination(step: OnboardingStep): Class<out Activity> = when (step) {
-        OnboardingStep.NOT_STARTED, OnboardingStep.OVERLAY -> OverlayPermissionGuideActivity::class.java
-        OnboardingStep.DEVICE_SCAN -> DeviceStatusScanActivity::class.java
+        OnboardingStep.OVERLAY -> OverlayPermissionGuideActivity::class.java
+        OnboardingStep.NOT_STARTED, OnboardingStep.DEVICE_SCAN -> DeviceStatusScanActivity::class.java
         OnboardingStep.DEVICE_DETAIL -> DeviceStatusDetailActivity::class.java
         OnboardingStep.BATTERY_SCAN -> BatteryInfoScanActivity::class.java
         OnboardingStep.BATTERY_DETAIL -> FirstBatteryInfoActivity::class.java

@@ -7,8 +7,7 @@ internal enum class OnboardingStep {
     BATTERY_CHECK, JUNK_SCAN, JUNK_RESULT, CLEANING, COMPLETE, COMPLETED;
 
     fun restored(hotStart: Boolean): OnboardingStep = when (this) {
-        NOT_STARTED -> OVERLAY
-        OVERLAY -> DEVICE_SCAN
+        NOT_STARTED, OVERLAY -> DEVICE_SCAN
         DEVICE_DETAIL -> if (hotStart) this else DEVICE_SCAN
         JUNK_RESULT, CLEANING -> JUNK_SCAN // Scan results are never reconstructed from stale file paths.
         BATTERY_DETAIL -> BATTERY_SCAN

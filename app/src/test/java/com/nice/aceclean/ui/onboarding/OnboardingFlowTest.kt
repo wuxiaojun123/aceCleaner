@@ -10,11 +10,23 @@ class OnboardingFlowTest {
         assertEquals(pages.size, pages.map(OnboardingNavigator::destination).toSet().size)
     }
 
-    @Test fun `new users enter overlay guide and continue to device scan afterwards`() {
-        assertEquals(OnboardingStep.OVERLAY, OnboardingStep.NOT_STARTED.restored(false))
-        assertEquals(OnboardingStep.OVERLAY, OnboardingStep.NOT_STARTED.restored(true))
+    @Test fun `restoring a new session defaults to device scan until the overlay guide is selected explicitly`() {
+        assertEquals(OnboardingStep.DEVICE_SCAN, OnboardingStep.NOT_STARTED.restored(false))
+        assertEquals(OnboardingStep.DEVICE_SCAN, OnboardingStep.NOT_STARTED.restored(true))
+        assertEquals(OverlayPermissionGuideActivity::class.java, OnboardingNavigator.destination(OnboardingStep.OVERLAY))
         assertEquals(OnboardingStep.DEVICE_SCAN, OnboardingStep.OVERLAY.restored(false))
         assertEquals(OnboardingStep.COMPLETED, OnboardingStep.COMPLETED.restored(false))
+    }
+
+    @Test fun `only campaign-attributed Play installs qualify for the overlay guide`() {
+        val eligible = OverlayPermissionGuideGate::isNonOrganic
+        assertTrue(eligible("gclid=example"))
+        assertTrue(eligible("utm_source=publisher&utm_medium=paid-social"))
+        assertTrue(eligible("utm_source=newsletter&utm_medium=email&utm_campaign=launch"))
+        assertFalse(eligible("utm_source=google-play&utm_medium=organic"))
+        assertFalse(eligible("utm_source=%28not%20set%29&utm_medium=%28not%20set%29"))
+        assertFalse(eligible("utm_source=publisher"))
+        assertFalse(eligible(null))
     }
 
     @Test fun `cold start rescans device detail and never resumes stale deletion targets`() {

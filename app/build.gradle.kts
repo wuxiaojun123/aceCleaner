@@ -277,8 +277,10 @@ dependencies {
     // firebase相关
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytic)
+    implementation(libs.firebase.config)
     implementation(libs.firebase.crash)
     implementation(libs.firebase.messaging)
+    implementation(libs.install.ref)
     implementation(libs.androidx.lifecycle.process)
 
 

@@ -22,6 +22,7 @@ import com.nice.aceclean.ui.base.BaseActivity
 import com.nice.aceclean.ui.onboarding.OnboardingNavigator
 import com.nice.aceclean.ui.onboarding.OnboardingState
 import com.nice.aceclean.ui.onboarding.OnboardingStep
+import com.nice.aceclean.ui.onboarding.OverlayPermissionGuideGate
 import com.nice.aceclean.util.LogUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -49,16 +50,32 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(
 
     override fun initViews() {
         disableSystemBack()
-        if (OnboardingState.get(this) == OnboardingStep.NOT_STARTED) {
-            startActivity(OnboardingNavigator.intent(this, OnboardingStep.OVERLAY))
-            finish()
-            return
-        }
         renderProgress(0)
     }
 
     override fun initData() {
         if (isFinishing) return
+        if (OnboardingState.get(this) == OnboardingStep.NOT_STARTED) {
+            lifecycleScope.launch {
+                val showGuide = OverlayPermissionGuideGate.shouldShow(applicationContext)
+                lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+                if (isFinishing || isDestroyed) return@launch
+                if (OnboardingState.get(this@SplashActivity) == OnboardingStep.NOT_STARTED) {
+                    if (showGuide) {
+                        startActivity(OnboardingNavigator.intent(this@SplashActivity, OnboardingStep.OVERLAY))
+                        finish()
+                        return@launch
+                    }
+                    OnboardingState.set(this@SplashActivity, OnboardingStep.DEVICE_SCAN)
+                }
+                startSplash()
+            }
+        } else {
+            startSplash()
+        }
+    }
+
+    private fun startSplash() {
         HotStartManager.markSplashAdStarted()
         if (!intent.getBooleanExtra(EXTRA_FROM_ONBOARDING, false) && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
