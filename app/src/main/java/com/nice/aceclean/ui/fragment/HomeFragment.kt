@@ -396,7 +396,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
             binding.homeRingFront.clearColorFilter()
         }
         binding.homeCenterIcon.setImageResource(
-            if (recentlyCleaned) R.drawable.ic_home_cleanup_success else R.drawable.home_reference_19,
+            if (recentlyCleaned) {
+                R.drawable.ic_home_cleanup_success
+            } else {
+                com.nice.library_float.R.drawable.home_reference_19
+            },
         )
         cleanupStatusExpiry?.cancel()
         cleanupStatusExpiry = if (recentlyCleaned) {

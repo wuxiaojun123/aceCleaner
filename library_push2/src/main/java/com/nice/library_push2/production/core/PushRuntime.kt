@@ -152,7 +152,7 @@ internal class PushRuntime(
         )
         val id = -1 - ("$scene:${template.tempId}:${template.subType}:${template.contentId}".hashCode() and 0x7fff_ffff) % 1_000_000
         val shown = runCatching {
-            presenter.show(id, content, template, sceneConfig.displayMode, config.value.channelName, click)
+            presenter.show(id, content, template, sceneConfig.displayMode, config.value.channelName, click, event)
         }.getOrDefault(false)
         if (!shown) return PushTestNotificationResult.FAILED
         renderer.onShown(content)
@@ -229,7 +229,7 @@ internal class PushRuntime(
         val click = PushClick(event.scene, chosen.first.tempId, chosen.first.contentId, "content", content.target,
             chosen.first.type, chosen.first.autoCancel)
         val shown = runCatching {
-            presenter.show(id, content, chosen.first, scene.displayMode, config.value.channelName, click) {
+            presenter.show(id, content, chosen.first, scene.displayMode, config.value.channelName, click, event) {
                 !triggers.isForeground && power.isInteractive && config.value.scene(event.scene) == scene &&
                     (content.expiresAtMillis == 0L || content.expiresAtMillis > System.currentTimeMillis())
             }

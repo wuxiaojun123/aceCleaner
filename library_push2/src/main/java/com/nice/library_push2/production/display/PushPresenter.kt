@@ -1,6 +1,5 @@
 package com.nice.library_push2.production.display
 
-import android.animation.ValueAnimator
 import android.app.Application
 import android.app.KeyguardManager
 import android.app.NotificationChannel
@@ -14,13 +13,10 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
@@ -29,6 +25,8 @@ import androidx.core.app.NotificationCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.nice.library_push2.PushNotificationCard
+import com.nice.library_push2.PushPreviewScene
 import com.nice.library_push2.R
 import com.nice.library_push2.production.api.*
 import com.nice.library_push2.production.config.PushDisplayMode
@@ -36,7 +34,6 @@ import com.nice.library_push2.production.config.PushTemplateSpec
 import com.nice.library_push2.databinding.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 internal class PushPresenter(private val app: Application) {
     private val manager = app.getSystemService(NotificationManager::class.java)
@@ -61,22 +58,23 @@ internal class PushPresenter(private val app: Application) {
 
     suspend fun show(
         id: Int, content: PushContent, spec: PushTemplateSpec, mode: PushDisplayMode,
-        channelName: String, click: PushClick, isStillEligible: () -> Boolean = { true },
+        channelName: String, click: PushClick, event: PushEvent, isStillEligible: () -> Boolean = { true },
     ): Boolean {
         val bitmap = PushImageLoader.load(content.imageUrl)
         return withContext(Dispatchers.Main) {
             if (stopped || !isStillEligible()) return@withContext false
+            val cardScene = if (content.style == PushStyle.DEFAULT) PushNotificationCard.sceneFor(event) else null
             when (mode) {
-                PushDisplayMode.NOTIFICATION -> systemNotification(id, content, spec, channelName, click, bitmap)
-                PushDisplayMode.OVERLAY_ONLY -> showOverlay(content, spec, click, id, bitmap)
+                PushDisplayMode.NOTIFICATION -> systemNotification(id, content, spec, channelName, click, bitmap, cardScene)
+                PushDisplayMode.OVERLAY_ONLY -> showOverlay(content, spec, click, id, bitmap, cardScene)
                 PushDisplayMode.OVERLAY_PREFERRED ->
-                    showOverlay(content, spec, click, id, bitmap) ||
-                        systemNotification(id, content, spec, channelName, click, bitmap)
+                    showOverlay(content, spec, click, id, bitmap, cardScene) ||
+                        systemNotification(id, content, spec, channelName, click, bitmap, cardScene)
             }
         }
     }
 
-    private fun systemNotification(id: Int, content: PushContent, spec: PushTemplateSpec, channelName: String, click: PushClick, bitmap: Bitmap?): Boolean {
+    private fun systemNotification(id: Int, content: PushContent, spec: PushTemplateSpec, channelName: String, click: PushClick, bitmap: Bitmap?, cardScene: PushPreviewScene?): Boolean {
         if (!PushPermissions.canPostNotifications(app)) return false
         if (Build.VERSION.SDK_INT >= 26) {
             val previousChannel = manager.getNotificationChannel(LEGACY_CHANNEL_ID)
@@ -99,95 +97,73 @@ internal class PushPresenter(private val app: Application) {
             manager.createNotificationChannel(channel)
             if (manager.getNotificationChannel(CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE) return false
         }
-        val standardCard = content.style == PushStyle.DEFAULT
-        val useFullCustomView = standardCard && Build.VERSION.SDK_INT < 31
-        val showCompactBanner = standardCard && Build.VERSION.SDK_INT >= 31 &&
-            content.button.isNotBlank() && !content.hasDistinctBody() &&
-            app.resources.configuration.fontScale <= 1.1f
-        val collapsedSize = if (useFullCustomView || showCompactBanner) Size.NORMAL else Size.SMALL
-        val headsUpSize = if (standardCard || Build.VERSION.SDK_INT >= 33) Size.NORMAL else Size.SMALL
-        val collapsed = remoteViews(layout(content.style, collapsedSize), content, click, id, bitmap, spec.showClose).apply {
-            if (Build.VERSION.SDK_INT >= 31 && showCompactBanner) {
-                // The collapsed content area can be as short as 48dp.
-                val density = app.resources.displayMetrics.density
-                val horizontalPadding = (10 * density).roundToInt()
-                val verticalPadding = (2 * density).roundToInt()
-                setViewPadding(R.id.nice_push_root, horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
-                setViewLayoutHeight(R.id.nice_push_close, 19f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.nice_push_button_container, 22f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.nice_push_button_container, RemoteViews.MARGIN_TOP, 1f, TypedValue.COMPLEX_UNIT_DIP)
-            }
+        val contentIntent = pendingIntent(click, id, "content")
+        val buttonIntent = pendingIntent(click, id, "button")
+        val closeIntent = if (spec.showClose) pendingIntent(click, id, "close") else null
+        val headsUpSize = if (Build.VERSION.SDK_INT >= 33) Size.NORMAL else Size.SMALL
+        val collapsed: RemoteViews
+        val headsUp: RemoteViews
+        val big: RemoteViews
+        if (cardScene != null) {
+            fun card(size: PushNotificationCard.Size) = PushNotificationCard.render(
+                app, cardScene, size, content.title, content.body, content.button,
+                PushNotificationCard.artwork(cardScene), contentIntent, buttonIntent, closeIntent, bitmap,
+            )
+            collapsed = card(PushNotificationCard.Size.COLLAPSED)
+            headsUp = card(PushNotificationCard.Size.HEADS_UP)
+            big = card(PushNotificationCard.Size.EXPANDED)
+        } else {
+            collapsed = remoteViews(layout(content.style, Size.SMALL), content, contentIntent, buttonIntent, closeIntent, bitmap)
+            headsUp = remoteViews(layout(content.style, headsUpSize), content, contentIntent, buttonIntent, closeIntent, bitmap)
+            big = remoteViews(layout(content.style, Size.LARGE), content, contentIntent, buttonIntent, closeIntent, bitmap)
         }
-        val headsUp = remoteViews(layout(content.style, headsUpSize), content, click, id, bitmap, spec.showClose)
-        val big = remoteViews(layout(content.style, Size.LARGE), content, click, id, bitmap, spec.showClose)
-        val smallIcon = if (standardCard && app.applicationInfo.icon != 0) app.applicationInfo.icon else R.drawable.nice_push_icon
+        val smallIcon = if (cardScene != null) PushNotificationCard.smallIcon(app) else R.drawable.nice_push_icon
         val notification = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(smallIcon)
             .setContentTitle(content.title).setContentText(content.body)
-            .setContentIntent(pendingIntent(click, id, "content"))
+            .setContentIntent(contentIntent)
             .setCustomContentView(collapsed).setCustomBigContentView(big)
             .setCustomHeadsUpContentView(headsUp)
             .setAutoCancel(spec.autoCancel).setOngoing(spec.ongoing)
             .setPriority(NotificationCompat.PRIORITY_HIGH).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .apply {
-                if (!useFullCustomView) setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 if (Build.VERSION.SDK_INT < 26) setVibrate(THREE_PULSE_VIBRATION_PATTERN)
             }
             .build()
         return runCatching { manager.notify(id, notification); true }.getOrDefault(false)
     }
 
-    internal fun remoteViews(layout: Int, content: PushContent, click: PushClick, id: Int, bitmap: Bitmap?, showClose: Boolean): RemoteViews =
-        RemoteViews(app.packageName, layout).apply {
-            setTextViewText(R.id.nice_push_title, content.title)
-            setTextViewText(R.id.nice_push_body, content.body)
-            setTextViewText(R.id.nice_push_button, content.button)
-            if (content.style == PushStyle.DEFAULT) {
-                setViewVisibility(R.id.nice_push_body, if (content.hasDistinctBody()) View.VISIBLE else View.GONE)
-                val showButton = content.button.isNotBlank()
-                setViewVisibility(R.id.nice_push_button_container, if (showButton) View.VISIBLE else View.GONE)
-                removeAllViews(R.id.nice_push_button_motion)
-                if (showButton && areButtonAnimationsEnabled()) {
-                    addView(
-                        R.id.nice_push_button_motion,
-                        RemoteViews(app.packageName, R.layout.push2_notification_action_shimmer),
-                    )
-                }
-                if (layout == R.layout.push2_notification_expanded) {
-                    setViewVisibility(R.id.nice_push_image, if (bitmap == null) View.GONE else View.VISIBLE)
-                    if (bitmap != null) setImageViewBitmap(R.id.nice_push_image, bitmap)
-                }
-            } else {
-                setTextViewText(R.id.nice_push_date, content.date)
-                when (content.style) {
-                    PushStyle.CALENDAR -> {
-                        setTextViewText(R.id.nice_push_day, content.day)
-                        setTextViewText(R.id.nice_push_weekday, content.weekday)
-                    }
-                    PushStyle.WEATHER -> {
-                        setTextViewText(R.id.nice_push_label, content.label)
-                        setImageViewResource(R.id.nice_push_image, weatherIcon(content.weatherCondition))
-                        setInt(R.id.nice_push_root, "setBackgroundResource", weatherBackground(content.weatherCondition))
-                    }
-                    PushStyle.NEWS -> {
-                        setTextViewText(R.id.nice_push_label, content.label)
-                        if (bitmap != null) setImageViewBitmap(R.id.nice_push_image, bitmap)
-                        else setImageViewResource(R.id.nice_push_image, R.drawable.nice_push_news_placeholder)
-                    }
-                    else -> Unit
-                }
+    private fun remoteViews(
+        layout: Int, content: PushContent, contentIntent: PendingIntent,
+        buttonIntent: PendingIntent, closeIntent: PendingIntent?, bitmap: Bitmap?,
+    ): RemoteViews = RemoteViews(app.packageName, layout).apply {
+        setTextViewText(R.id.nice_push_title, content.title)
+        setTextViewText(R.id.nice_push_body, content.body)
+        setTextViewText(R.id.nice_push_button, content.button)
+        setTextViewText(R.id.nice_push_date, content.date)
+        when (content.style) {
+            PushStyle.CALENDAR -> {
+                setTextViewText(R.id.nice_push_day, content.day)
+                setTextViewText(R.id.nice_push_weekday, content.weekday)
             }
-            setViewVisibility(R.id.nice_push_close, if (showClose) View.VISIBLE else View.GONE)
-            setOnClickPendingIntent(R.id.nice_push_root, pendingIntent(click, id, "content"))
-            setOnClickPendingIntent(R.id.nice_push_button, pendingIntent(click, id, "button"))
-            setOnClickPendingIntent(R.id.nice_push_close, pendingIntent(click, id, "close"))
+            PushStyle.WEATHER -> {
+                setTextViewText(R.id.nice_push_label, content.label)
+                setImageViewResource(R.id.nice_push_image, weatherIcon(content.weatherCondition))
+                setInt(R.id.nice_push_root, "setBackgroundResource", weatherBackground(content.weatherCondition))
+            }
+            PushStyle.NEWS -> {
+                setTextViewText(R.id.nice_push_label, content.label)
+                if (bitmap != null) setImageViewBitmap(R.id.nice_push_image, bitmap)
+                else setImageViewResource(R.id.nice_push_image, R.drawable.nice_push_news_placeholder)
+            }
+            PushStyle.DEFAULT -> error("Ordinary notifications use PushNotificationCard")
         }
-
-    private fun PushContent.hasDistinctBody(): Boolean = body.isNotBlank() && body != button
-
-    private fun areButtonAnimationsEnabled(): Boolean =
-        Settings.Global.getFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f &&
-            (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())
+        setViewVisibility(R.id.nice_push_close, if (closeIntent != null) View.VISIBLE else View.GONE)
+        setOnClickPendingIntent(R.id.nice_push_root, contentIntent)
+        setOnClickPendingIntent(R.id.nice_push_button, buttonIntent)
+        setOnClickPendingIntent(R.id.nice_push_close, closeIntent)
+    }
 
     private fun pendingIntent(click: PushClick, id: Int, action: String): PendingIntent {
         val intent = Intent(app, PushClickActivity::class.java).apply {
@@ -204,20 +180,51 @@ internal class PushPresenter(private val app: Application) {
             intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun showOverlay(content: PushContent, spec: PushTemplateSpec, click: PushClick, id: Int, bitmap: Bitmap?): Boolean {
+    private fun showOverlay(
+        content: PushContent, spec: PushTemplateSpec, click: PushClick, id: Int,
+        bitmap: Bitmap?, cardScene: PushPreviewScene?,
+    ): Boolean {
         if (!PushPermissions.canShowOverlay(app) || app.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return false
         dismissOverlay()
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            android.graphics.PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.TOP }
+        return runCatching {
+            val view = if (cardScene == null) {
+                createSpecializedOverlay(content, spec, click, id, bitmap)
+            } else {
+                val card = PushNotificationCard.render(
+                    app, cardScene, PushNotificationCard.Size.EXPANDED, content.title, content.body,
+                    content.button, PushNotificationCard.artwork(cardScene), pendingIntent(click, id, "content"),
+                    pendingIntent(click, id, "button"),
+                    if (spec.showOverlayClose) pendingIntent(click, id, "close") else null,
+                    bitmap,
+                )
+                NicePushOverlayBinding.inflate(LayoutInflater.from(app)).let { binding ->
+                    binding.overlayCard.addView(card.apply(app, binding.overlayCard))
+                    binding.root
+                }
+            }
+            ensureDismissObservers()
+            view.alpha = 0f
+            windows.addView(view, params)
+            overlay = view
+            view.animate().alpha(1f).setDuration(280).start()
+            handler.postDelayed(dismiss, 8_000)
+            true
+        }.onFailure { dismissOverlay() }.getOrDefault(false)
+    }
+
+    private fun createSpecializedOverlay(
+        content: PushContent, spec: PushTemplateSpec, click: PushClick, id: Int, bitmap: Bitmap?,
+    ): View {
         val fields = overlayFields(content.style)
         fields.title.text = content.title
         fields.body.text = content.body
-        if (content.style == PushStyle.DEFAULT && !content.hasDistinctBody()) fields.body.visibility = View.GONE
-        val showButton = content.button.isNotBlank()
-        fields.buttonContainer.visibility = if (showButton) View.VISIBLE else View.GONE
-        if (showButton && areButtonAnimationsEnabled()) {
-            fields.buttonMotion?.let { motion ->
-                Push2NotificationActionShimmerBinding.inflate(LayoutInflater.from(app), motion, true)
-            }
-        }
+        fields.button.visibility = if (content.button.isNotBlank()) View.VISIBLE else View.GONE
         fields.button.apply {
             text = content.button
             setOnClickListener { runCatching { pendingIntent(click, id, "button").send() } }
@@ -235,28 +242,11 @@ internal class PushPresenter(private val app: Application) {
             when (content.style) {
                 PushStyle.WEATHER -> image.setImageResource(weatherIcon(content.weatherCondition))
                 PushStyle.NEWS -> if (bitmap != null) image.setImageBitmap(bitmap) else image.setImageResource(R.drawable.nice_push_news_placeholder)
-                else -> {
-                    image.visibility = if (bitmap != null) View.VISIBLE else View.GONE
-                    if (bitmap != null) image.setImageBitmap(bitmap)
-                }
+                else -> Unit
             }
         }
         if (content.style == PushStyle.WEATHER) fields.root.setBackgroundResource(weatherBackground(content.weatherCondition))
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            android.graphics.PixelFormat.TRANSLUCENT,
-        ).apply { gravity = Gravity.TOP }
-        return runCatching {
-            ensureDismissObservers()
-            fields.root.alpha = 0f
-            windows.addView(fields.root, params)
-            overlay = fields.root
-            fields.root.animate().alpha(1f).setDuration(280).start()
-            handler.postDelayed(dismiss, 8_000)
-            true
-        }.onFailure { dismissOverlay() }.getOrDefault(false)
+        return fields.root
     }
 
     private fun ensureDismissObservers() {
@@ -270,8 +260,6 @@ internal class PushPresenter(private val app: Application) {
         val root: View, val title: TextView, val body: TextView, val button: TextView, val close: View,
         val image: ImageView? = null, val label: TextView? = null, val date: TextView? = null,
         val day: TextView? = null, val weekday: TextView? = null,
-        val buttonContainer: View = button,
-        val buttonMotion: FrameLayout? = null,
     )
 
     private fun overlayFields(style: PushStyle): OverlayFields {
@@ -289,12 +277,7 @@ internal class PushPresenter(private val app: Application) {
                 OverlayFields(it.root, it.nicePushTitle, it.nicePushBody, it.nicePushButton, it.nicePushClose,
                     it.nicePushImage, it.nicePushLabel, it.nicePushDate)
             }
-            PushStyle.DEFAULT -> NicePushOverlayBinding.inflate(inflater).let {
-                val card = it.overlayCard
-                OverlayFields(it.root, card.nicePushTitle, card.nicePushBody, card.nicePushButton, card.nicePushClose,
-                    card.nicePushImage, buttonContainer = card.nicePushButtonContainer,
-                    buttonMotion = card.nicePushButtonMotion)
-            }
+            PushStyle.DEFAULT -> error("Ordinary notifications use PushNotificationCard")
         }
     }
 
@@ -319,33 +302,25 @@ internal class PushPresenter(private val app: Application) {
         }
     }
 
-    internal enum class Size { SMALL, NORMAL, LARGE, OVERLAY }
+    private enum class Size { SMALL, NORMAL, LARGE }
 
-    internal fun layout(style: PushStyle, size: Size): Int = when (style) {
+    private fun layout(style: PushStyle, size: Size): Int = when (style) {
         PushStyle.CALENDAR -> when (size) {
             Size.SMALL -> R.layout.nice_push_calendar_small
             Size.NORMAL -> R.layout.nice_push_calendar_normal
             Size.LARGE -> R.layout.nice_push_calendar_large
-            Size.OVERLAY -> R.layout.nice_push_calendar_overlay
         }
         PushStyle.WEATHER -> when (size) {
             Size.SMALL -> R.layout.nice_push_weather_small
             Size.NORMAL -> R.layout.nice_push_weather_normal
             Size.LARGE -> R.layout.nice_push_weather_large
-            Size.OVERLAY -> R.layout.nice_push_weather_overlay
         }
         PushStyle.NEWS -> when (size) {
             Size.SMALL -> R.layout.nice_push_news_small
             Size.NORMAL -> R.layout.nice_push_news_normal
             Size.LARGE -> R.layout.nice_push_news_large
-            Size.OVERLAY -> R.layout.nice_push_news_overlay
         }
-        PushStyle.DEFAULT -> when (size) {
-            Size.SMALL -> R.layout.push2_notification_collapsed
-            Size.NORMAL -> R.layout.push2_notification_banner
-            Size.LARGE -> R.layout.push2_notification_expanded
-            Size.OVERLAY -> R.layout.nice_push_overlay
-        }
+        PushStyle.DEFAULT -> error("Ordinary notifications use PushNotificationCard")
     }
 
     private fun weatherIcon(condition: WeatherCondition): Int = when (condition) {

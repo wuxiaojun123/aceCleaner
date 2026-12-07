@@ -5,9 +5,10 @@
     android:paddingHorizontal="8dp"
     android:paddingVertical="6dp">
 
-    <include
+    <FrameLayout
         android:id="@+id/overlay_card"
-        layout="@layout/push2_notification_expanded"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:background="@drawable/push2_card_overlay_background"
+        android:paddingHorizontal="12dp" />
 </FrameLayout>

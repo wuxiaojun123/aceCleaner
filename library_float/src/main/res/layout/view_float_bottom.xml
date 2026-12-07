@@ -142,13 +142,13 @@
                 android:orientation="horizontal"
                 android:baselineAligned="false">
                 <TextView android:id="@+id/tvImageClean" style="@style/FloatPanelFeature"
-                    android:drawableTop="@drawable/float_ic_photo" android:text="@string/string_image_clean" />
+                    android:drawableTop="@drawable/ic_home_color_duplicate" android:text="@string/string_image_clean" />
                 <TextView android:id="@+id/tvJunkClean" style="@style/FloatPanelFeature"
-                    android:drawableTop="@drawable/float_ic_clean" android:text="@string/string_junk_clean" />
+                    android:drawableTop="@drawable/float_panel_ic_cleanup" android:text="@string/string_junk_clean" />
                 <TextView android:id="@+id/tvAppProcess" style="@style/FloatPanelFeature"
-                    android:drawableTop="@drawable/float_ic_apps" android:text="@string/string_app_processes" />
+                    android:drawableTop="@drawable/ic_home_color_ram" android:text="@string/string_app_processes" />
                 <TextView android:id="@+id/tvNotifyClean" style="@style/FloatPanelFeature"
-                    android:drawableTop="@drawable/float_ic_notification" android:text="@string/string_notify_clean" />
+                    android:drawableTop="@drawable/ic_home_color_bell" android:text="@string/string_notify_clean" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

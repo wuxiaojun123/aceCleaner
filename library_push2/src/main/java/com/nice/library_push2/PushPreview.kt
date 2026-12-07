@@ -52,7 +52,9 @@ object PushPreview {
             val body = context.getString(R.string.string_push2_preview_body, context.getString(scene.body))
             val content = click(context, scene, 0, intentFor(scene.destination))
             val builder = NotificationCompat.Builder(context, channel.id)
-                .setSmallIcon(R.drawable.ic_push2_preview)
+                .setSmallIcon(if (scene == PushPreviewScene.PERSISTENT) {
+                    R.drawable.ic_push2_preview
+                } else PushNotificationCard.smallIcon(context))
                 .setContentTitle(title)
                 .setContentText(body)
                 .setContentIntent(content)
@@ -129,40 +131,18 @@ object PushPreview {
                 }
             }
         }
-        val layout = when {
-            headsUp && Build.MANUFACTURER.equals("samsung", ignoreCase = true) -> R.layout.push2_preview_heads_up_samsung
-            headsUp -> R.layout.push2_preview_heads_up
-            expanded -> R.layout.push2_preview_expanded
-            else -> R.layout.push2_preview_collapsed
+        val size = when {
+            headsUp -> PushNotificationCard.Size.HEADS_UP
+            expanded -> PushNotificationCard.Size.EXPANDED
+            else -> PushNotificationCard.Size.COLLAPSED
         }
-        return RemoteViews(context.packageName, layout).apply {
-            setTextViewText(R.id.push2_title, title)
-            setTextViewText(R.id.push2_body, body)
-            setImageViewResource(R.id.push2_artwork, artwork)
-            setTextViewText(R.id.push2_action, context.getString(scene.action.text))
-            val buttonBackground = when (scene) {
-                PushPreviewScene.CHARGE_START, PushPreviewScene.CHARGE_FULL, PushPreviewScene.CHARGE_DISCONNECTED,
-                PushPreviewScene.BATTERY_LOW, PushPreviewScene.POLL_BATTERY -> R.drawable.push2_ref_pcf_141
-                PushPreviewScene.POLL_TRASH, PushPreviewScene.POLL_RAM, PushPreviewScene.POLL_IMAGES,
-                PushPreviewScene.SCREENSHOT, PushPreviewScene.POLL_PHOTO_RECOVERY, PushPreviewScene.POLL_VIDEO_RECOVERY,
-                PushPreviewScene.POLL_AUDIO_RECOVERY, PushPreviewScene.POLL_DOCUMENT_RECOVERY,
-                PushPreviewScene.FIRST_TRASH_JUNK, PushPreviewScene.FIRST_TRASH_EMPTY,
-                PushPreviewScene.FIRST_TRASH_ROUTINE, PushPreviewScene.FIRST_RAM,
-                PushPreviewScene.FIRST_SCREENSHOT, PushPreviewScene.FIRST_PHOTOS ->
-                    if (expanded) R.drawable.push2_ref_pcf_142 else R.drawable.push2_ref_pcf_143
-                else -> R.drawable.push2_ref_pcf_144
-            }
-            val button = if (expanded) R.id.push2_action else R.id.push2_button_bg
-            setInt(button, "setBackgroundResource", buttonBackground)
-            if (!expanded && Build.VERSION.SDK_INT <= 29) {
-                val inset = (12 * context.resources.displayMetrics.density + 0.5f).toInt()
-                setViewPadding(R.id.push2_shimmer_slot, inset, 0, inset, 0)
-            }
-            if (intentFor != null) {
-                setOnClickPendingIntent(button, click(context, scene, 1, intentFor(scene.destination)))
-            }
-        }
+        return PushNotificationCard.render(
+            context, scene, size, title, body, context.getString(scene.action.text), artwork,
+            buttonIntent = intentFor?.let { click(context, scene, 1, it(scene.destination)) },
+        )
     }
+
+    fun artwork(scene: PushPreviewScene): Int = PushNotificationCard.artwork(scene)
 
     private fun RemoteViews.setCountBadge(viewId: Int, count: Int) {
         setTextViewText(viewId, count.toString())

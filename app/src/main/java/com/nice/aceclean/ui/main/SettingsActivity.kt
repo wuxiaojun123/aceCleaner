@@ -310,7 +310,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
     }
 
     private fun postAndShowPushPreview(scene: PushPreviewScene) {
-        val result = PushPreview.post(this, scene, pushPreviewArtwork(scene), ::pushPreviewIntent)
+        val result = PushPreview.post(this, scene, PushPreview.artwork(scene), ::pushPreviewIntent)
         lifecycleScope.launch {
             if (result == PushPreview.Result.POSTED) delay(500L)
             lifecycle.withResumed {
@@ -340,7 +340,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
             dialog.setMessage(status)
             dialog.setView(cards)
         } else {
-            dialog.setIcon(pushPreviewArtwork(scene))
+            dialog.setIcon(PushPreview.artwork(scene))
             dialog.setMessage(getString(
                 Push2Resources.string.string_push2_preview_details,
                 getString(scene.title), getString(scene.body), getString(scene.action.text), status,
@@ -359,7 +359,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
     }
 
     private fun buildPushPreviewCards(scene: PushPreviewScene): LinearLayout? {
-        val artwork = pushPreviewArtwork(scene)
+        val artwork = PushPreview.artwork(scene)
         return try {
             val collapsed = PushPreview.renderCustomPreview(this, scene, artwork, expanded = false)
             val expanded = PushPreview.renderCustomPreview(this, scene, artwork, expanded = true)
@@ -376,32 +376,6 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
             if (error !is RemoteViews.ActionException && error !is InflateException) throw error
             LogUtils.e("Unable to render notification preview cards", tag = "PushPreview", throwable = error)
             null
-        }
-    }
-
-    private fun pushPreviewArtwork(scene: PushPreviewScene): Int = when (scene) {
-        PushPreviewScene.APP_INSTALLED -> R.drawable.push_preview_installer
-        PushPreviewScene.APP_UNINSTALLED -> R.drawable.push_preview_apps
-        PushPreviewScene.CHARGE_FULL -> R.drawable.push_preview_full_battery
-        PushPreviewScene.BATTERY_LOW -> R.drawable.push_preview_low_battery
-        PushPreviewScene.WIFI_DISCONNECTED -> R.drawable.push_preview_wifi_disconnected
-        PushPreviewScene.POLL_IMAGES, PushPreviewScene.FIRST_PHOTOS -> R.drawable.push_preview_photo
-        PushPreviewScene.POLL_PHOTO_RECOVERY -> R.drawable.push_preview_photo_recovery
-        PushPreviewScene.POLL_VIDEO_RECOVERY -> R.drawable.push_preview_video_recovery
-        PushPreviewScene.POLL_AUDIO_RECOVERY -> R.drawable.push_preview_audio
-        PushPreviewScene.POLL_DOCUMENT_RECOVERY -> R.drawable.push_preview_document
-        PushPreviewScene.VERSION -> R.drawable.push_preview_update
-        else -> when (scene.destination) {
-            PreviewDestination.CLEAN_UP -> R.drawable.push_preview_cleanup
-            PreviewDestination.BATTERY -> R.drawable.push_preview_battery
-            PreviewDestination.SCREENSHOT -> R.drawable.push_preview_screenshot
-            PreviewDestination.NETWORK -> R.drawable.push_preview_wifi
-            PreviewDestination.RAM -> R.drawable.push_preview_ram
-            PreviewDestination.PHOTOS -> R.drawable.push_preview_photo
-            PreviewDestination.LARGE_FILES -> R.drawable.push_preview_storage
-            PreviewDestination.VIDEO -> R.drawable.push_preview_video
-            PreviewDestination.APPS -> R.drawable.push_preview_apps
-            PreviewDestination.NOTIFICATIONS, PreviewDestination.PREVIEW -> R.drawable.push_preview_summary
         }
     }
 
