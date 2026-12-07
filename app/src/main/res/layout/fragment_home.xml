@@ -256,17 +256,21 @@
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <ImageView
-        android:id="@+id/home_hand_guide"
+    <FrameLayout
+        android:id="@+id/home_hand_guide_anchor"
         android:layout_width="80dp"
         android:layout_height="80dp"
-        android:contentDescription="@null"
-        android:importantForAccessibility="no"
-        android:clickable="false"
-        android:focusable="false"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_home_hand_guide"
-        android:visibility="gone" />
+        android:importantForAccessibility="noHideDescendants"
+        android:visibility="invisible">
+
+        <ImageView
+            android:id="@+id/home_hand_guide"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_home_hand_guide" />
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/home_pinned_top_bar"

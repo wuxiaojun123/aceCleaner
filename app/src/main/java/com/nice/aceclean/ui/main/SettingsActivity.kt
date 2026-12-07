@@ -25,10 +25,10 @@ import com.nice.library_push2.production.api.PushLibrary
 import com.nice.library_push2.production.api.PushPermissions
 import com.nice.library_push2.production.api.PushStyle
 import com.nice.library_push2.production.api.PushTestNotificationResult
+import com.nice.library_push2.production.config.PushDisplayMode
 import com.nice.library_push2.production.config.PushScene
 import com.nice.library_push2.production.config.PushTemplateSpec
 import com.nice.library_push2.PreviewDestination
-import com.nice.library_push2.PreviewStyle
 import com.nice.library_push2.PushPreview
 import com.nice.library_push2.PushPreviewScene
 import com.nice.library_push2.R as Push2Resources
@@ -261,6 +261,13 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
 
     private fun requestPushLibraryTestNotification(selection: LibraryPushTestTemplate) {
         pendingLibraryPushTemplate = selection
+        val mode = PushLibrary.currentConfig()?.scene(selection.scene)?.displayMode
+        if (mode == PushDisplayMode.OVERLAY_ONLY ||
+            (mode == PushDisplayMode.OVERLAY_PREFERRED && PushPermissions.canShowOverlay(this))
+        ) {
+            postPushLibraryTestNotification(selection)
+            return
+        }
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
@@ -295,40 +302,27 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
         AlertDialog.Builder(this)
             .setTitle(Push2Resources.string.string_push2_choose_scene)
             .setItems(scenes.map { getString(it.label) }.toTypedArray()) { _, index ->
-                showPushPreviewStyles(scenes[index])
+                postAndShowPushPreview(scenes[index])
             }
             .setNeutralButton(Push2Resources.string.string_push2_clear) { _, _ -> PushPreview.clear(this) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun showPushPreviewStyles(scene: PushPreviewScene) {
-        val styles = PreviewStyle.entries
-        AlertDialog.Builder(this)
-            .setTitle(Push2Resources.string.string_push2_choose_style)
-            .setItems(styles.map { getString(it.label) }.toTypedArray()) { _, index ->
-                postAndShowPushPreview(scene, styles[index])
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun postAndShowPushPreview(scene: PushPreviewScene, selection: PreviewStyle) {
-        val style = if (selection == PreviewStyle.RECOMMENDED) scene.suggestedStyle else selection
-        val result = PushPreview.post(this, scene, style, pushPreviewArtwork(scene), ::pushPreviewIntent)
+    private fun postAndShowPushPreview(scene: PushPreviewScene) {
+        val result = PushPreview.post(this, scene, pushPreviewArtwork(scene), ::pushPreviewIntent)
         lifecycleScope.launch {
             if (result == PushPreview.Result.POSTED) delay(500L)
             lifecycle.withResumed {
                 val removed = result == PushPreview.Result.POSTED &&
                     !PushPreview.isActive(this@SettingsActivity, scene)
-                showPushPreviewResult(scene, style, result, removed)
+                showPushPreviewResult(scene, result, removed)
             }
         }
     }
 
     private fun showPushPreviewResult(
         scene: PushPreviewScene,
-        style: PreviewStyle,
         result: PushPreview.Result,
         removed: Boolean,
     ) {
@@ -341,9 +335,9 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
         val dialog = AlertDialog.Builder(this)
             .setTitle(scene.label)
             .setPositiveButton(android.R.string.ok, null)
-        val cards = if (style == PreviewStyle.CUSTOM) buildPushPreviewCards(scene) else null
+        val cards = buildPushPreviewCards(scene)
         if (cards != null) {
-            dialog.setMessage(getString(Push2Resources.string.string_push2_custom_details, getString(style.label), status))
+            dialog.setMessage(status)
             dialog.setView(cards)
         } else {
             dialog.setIcon(pushPreviewArtwork(scene))

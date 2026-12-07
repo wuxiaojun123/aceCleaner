@@ -2,9 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
-        <!-- library_push is initialized only for manual local tests. Keep library_push2 as FCM owner. -->
+        <!-- Restore this rule when library_push is re-enabled so library_push2 remains the FCM owner.
         <service
             android:name="com.nice.library_push.firebase.PushFirebaseService"
             tools:node="remove" />
+        -->
     </application>
 </manifest>

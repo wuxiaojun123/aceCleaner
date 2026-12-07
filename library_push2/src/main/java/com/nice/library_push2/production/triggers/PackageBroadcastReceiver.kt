@@ -13,14 +13,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Receives app install/removal even when the host process was not already running. */
+/** Receives complete removals from the manifest and install/update events while registered. */
 class PackageBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val packageName = intent.data?.schemeSpecificPart?.takeIf { it.isNotBlank() } ?: return
         val subtype = when (intent.action) {
             Intent.ACTION_PACKAGE_ADDED -> if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return else 1
             Intent.ACTION_PACKAGE_REPLACED -> 1
-            Intent.ACTION_PACKAGE_REMOVED -> if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return else 2
+            Intent.ACTION_PACKAGE_FULLY_REMOVED -> 2
             else -> return
         }
         val pendingResult = goAsync()

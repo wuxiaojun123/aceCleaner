@@ -37,7 +37,6 @@ class OverlayPermissionGuideActivity : BaseOnboardingActivity<OnboardingActivity
     }
 
     override fun initOnboardingViews() {
-        trackOnboardingAnimation(binding.guideAnimation)
         overlayPermission.restorePendingRequest()
         binding.skipButton.setTrackedClickListener(EventUtils.CLICK_OVERLAY_GUIDE_SKIP) { continueToSplash() }
         binding.allowButton.setTrackedClickListener(EventUtils.CLICK_OVERLAY_GUIDE_ALLOW) {

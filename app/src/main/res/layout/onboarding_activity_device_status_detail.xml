@@ -754,7 +754,9 @@
                     android:layout_marginStart="10dp"
                     android:text="@string/string_onboarding_device_status_clean_junk_files"
                     android:textColor="@color/white"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:layout_gravity="center_vertical"
+                    />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

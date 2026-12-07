@@ -39,7 +39,7 @@
             android:minWidth="48dp"
             android:minHeight="48dp"
             android:text="@string/string_onboarding_overlay_permission_skip"
-            android:textColor="@color/color_FFFF6B2C" />
+            android:textColor="@color/color_FF6675FF" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -59,23 +59,19 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <com.airbnb.lottie.LottieAnimationView
+            <com.nice.aceclean.ui.widget.NotificationPreviewCarouselView
                 android:id="@+id/guideAnimation"
-                android:layout_width="210dp"
-                android:layout_height="210dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:contentDescription="@null"
-                android:importantForAccessibility="no"
-                app:lottie_autoPlay="false"
-                app:lottie_loop="true"
-                app:lottie_rawRes="@raw/onboarding_orange_junk_clean" />
+                android:importantForAccessibility="noHideDescendants" />
 
             <TextView
                 android:id="@+id/titleText"
                 style="@style/OnboardingSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="60dp"
                 android:gravity="center"
                 android:text="@string/string_onboarding_overlay_permission_title" />
 

@@ -60,6 +60,16 @@ internal class PushTriggerRegistry(
             ContextCompat.registerReceiver(app, unlock, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_EXPORTED)
             receivers += unlock
         }
+        if (PushScene.PACKAGE in enabledScenes && next.scene(PushScene.PACKAGE).enabled) {
+            val packageFilter = IntentFilter().apply {
+                addAction(Intent.ACTION_PACKAGE_ADDED)
+                addAction(Intent.ACTION_PACKAGE_REPLACED)
+                addDataScheme("package")
+            }
+            val packageReceiver = PackageBroadcastReceiver()
+            ContextCompat.registerReceiver(app, packageReceiver, packageFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            receivers += packageReceiver
+        }
         batteryReceiver?.let { runCatching { app.unregisterReceiver(it) } }
         batteryReceiver = null
         if (PushScene.BATTERY in enabledScenes && next.scene(PushScene.BATTERY).enabled) {

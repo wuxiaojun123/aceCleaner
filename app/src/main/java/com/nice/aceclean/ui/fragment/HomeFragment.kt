@@ -169,6 +169,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
         binding.homeScrollView.doOnLayout {
             updatePinnedTopBar(binding.homeScrollView.scrollY)
             updateHomeAnimation()
+        }
+        binding.homeHandGuideAnchor.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             updateHandGuidePosition(autoScroll = true)
         }
     }
@@ -192,6 +194,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
             renderDeviceState()
             binding.homeScrollView.doOnLayout {
                 updateHomeAnimation()
+            }
+            binding.root.doOnLayout {
                 updateHandGuidePosition(autoScroll = true)
             }
         }
@@ -201,8 +205,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
         cleanupStatusExpiry?.cancel()
         ringBackAnimator?.pause()
         ringFrontAnimator?.pause()
-        stopHandGuideAnimation()
         if (hasViewBinding) {
+            hideHandGuide()
             binding.homeBallAnimation.pauseAnimation()
             stopNotificationTipAnimation()
         }
@@ -217,17 +221,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
     private fun updateHandGuidePosition(autoScroll: Boolean) {
         if (!hasViewBinding || !isResumed) return
         val feature = HomeHandGuideStore.currentFeature(requireContext())
-        val hand = binding.homeHandGuide
         if (feature == null) {
-            hand.visibility = View.GONE
-            stopHandGuideAnimation()
+            hideHandGuide()
             lastHandGuideFeature = null
             return
         }
+        val anchor = binding.homeHandGuideAnchor
         val target = handGuideTarget(feature)
-        if (target == null || !target.isShown || target.width == 0 || target.height == 0) {
-            hand.visibility = View.GONE
-            stopHandGuideAnimation()
+        if (target == null || !target.isShown || target.width == 0 || target.height == 0 ||
+            anchor.width == 0 || anchor.height == 0
+        ) {
+            hideHandGuide()
             return
         }
 
@@ -236,46 +240,41 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>({ inflater, container, at
         val visibleRect = Rect()
         val fullyVisible = target.getGlobalVisibleRect(visibleRect) &&
             visibleRect.width() >= target.width && visibleRect.height() >= target.height
+        if (!fullyVisible) hideHandGuide()
         if (autoScroll && isNewTarget && !fullyVisible) {
             val targetRect = Rect(0, 0, target.width, target.height)
             binding.homeScrollView.offsetDescendantRectToMyCoords(target, targetRect)
             val desiredY = (targetRect.centerY() - binding.homeScrollView.height / 2)
                 .coerceAtLeast(0)
             binding.homeScrollView.smoothScrollTo(0, desiredY)
-            hand.post { updateHandGuidePosition(autoScroll = false) }
-            return
         }
-        if (!fullyVisible) {
-            hand.visibility = View.GONE
-            stopHandGuideAnimation()
-            return
-        }
+        if (!fullyVisible) return
 
-        hand.visibility = View.VISIBLE
-        hand.scaleX = if (binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1f else 1f
-        hand.post {
-            if (!hasViewBinding || !isResumed || handGuideTarget(feature) !== target || hand.width == 0) return@post
-            val targetLocation = IntArray(2)
-            val rootLocation = IntArray(2)
-            target.getLocationOnScreen(targetLocation)
-            binding.root.getLocationOnScreen(rootLocation)
-            val density = resources.displayMetrics.density
-            val rtl = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            val tipX = if (rtl) hand.width - 2f * density else 2f * density
-            val tipY = 9f * density
-            val left = (targetLocation[0] - rootLocation[0] + target.width / 2f - tipX)
-                .toInt().coerceIn(0, (binding.root.width - hand.width).coerceAtLeast(0))
-            val top = (targetLocation[1] - rootLocation[1] + target.height / 2f - tipY)
-                .toInt().coerceIn(0, (binding.root.height - hand.height).coerceAtLeast(0))
-            val params = hand.layoutParams as android.widget.FrameLayout.LayoutParams
-            if (params.leftMargin != left || params.topMargin != top) {
-                params.gravity = android.view.Gravity.TOP or android.view.Gravity.LEFT
-                params.leftMargin = left
-                params.topMargin = top
-                hand.layoutParams = params
-            }
-            startHandGuideAnimation(hand, rtl)
-        }
+        val targetLocation = IntArray(2)
+        val rootLocation = IntArray(2)
+        val root = binding.root
+        target.getLocationOnScreen(targetLocation)
+        root.getLocationOnScreen(rootLocation)
+        val density = resources.displayMetrics.density
+        val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val tipX = if (rtl) anchor.width - 2f * density else 2f * density
+        val tipY = 9f * density
+        val left = (targetLocation[0] - rootLocation[0] + target.width / 2f - tipX)
+            .coerceIn(0f, (root.width - anchor.width).coerceAtLeast(0).toFloat())
+        val top = (targetLocation[1] - rootLocation[1] + target.height / 2f - tipY)
+            .coerceIn(0f, (root.height - anchor.height).coerceAtLeast(0).toFloat())
+        anchor.translationX = left - anchor.left
+        anchor.translationY = top - anchor.top
+
+        val hand = binding.homeHandGuide
+        hand.scaleX = if (rtl) -1f else 1f
+        anchor.visibility = View.VISIBLE
+        startHandGuideAnimation(hand, rtl)
+    }
+
+    private fun hideHandGuide() {
+        binding.homeHandGuideAnchor.visibility = View.INVISIBLE
+        stopHandGuideAnimation()
     }
 
     private fun handGuideTarget(feature: ScanFeature): View? = when (feature) {

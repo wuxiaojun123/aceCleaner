@@ -5,5 +5,5 @@
     <solid
         android:color="@color/color_FFFF6B2C" />
     <corners
-        android:radius="18dp" />
+        android:radius="28dp" />
 </shape>

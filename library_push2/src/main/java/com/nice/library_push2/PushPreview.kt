@@ -12,14 +12,10 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.Person
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.IconCompat
 import kotlin.math.roundToInt
 
 /** Explicit, local previews. This module has no background triggers or production quota state. */
@@ -30,7 +26,6 @@ object PushPreview {
     fun post(
         context: Context,
         scene: PushPreviewScene,
-        requestedStyle: PreviewStyle,
         artwork: Int,
         intentFor: (PreviewDestination) -> Intent,
     ): Result {
@@ -41,7 +36,6 @@ object PushPreview {
             else -> scene.category
         }
         val channel = channelFor(category)
-        val style = if (requestedStyle == PreviewStyle.RECOMMENDED) scene.suggestedStyle else requestedStyle
 
         return try {
             if (Build.VERSION.SDK_INT >= 26) {
@@ -69,53 +63,15 @@ object PushPreview {
                     NotificationCompat.PRIORITY_HIGH
                 } else NotificationCompat.PRIORITY_DEFAULT)
 
-            if (scene == PushPreviewScene.PERSISTENT && style != PreviewStyle.CUSTOM) {
-                addShortcut(builder, context, scene, 1, R.string.string_push2_clean, PreviewDestination.CLEAN_UP, intentFor)
-                addShortcut(builder, context, scene, 2, R.string.string_push2_shortcut_apps, PreviewDestination.APPS, intentFor)
-                addShortcut(builder, context, scene, 3, R.string.string_push2_shortcut_photos, PreviewDestination.SCREENSHOT, intentFor)
-            } else if (scene != PushPreviewScene.PERSISTENT && style != PreviewStyle.CUSTOM) {
-                addShortcut(builder, context, scene, 1, scene.action.text, scene.destination, intentFor)
-            }
-
-            when (style) {
-                PreviewStyle.MESSAGING -> {
-                    val sender = Person.Builder()
-                        .setName(context.getString(R.string.string_push2_sender))
-                        .setKey("preview_sender")
-                        .setIcon(IconCompat.createWithResource(context, artwork))
-                        .build()
-                    val recipient = Person.Builder().setName(context.getString(R.string.string_push2_recipient)).setKey("preview_recipient").build()
-                    builder.setStyle(
-                        NotificationCompat.MessagingStyle(recipient)
-                            .setConversationTitle(title)
-                            .setGroupConversation(true)
-                            .addMessage(body, System.currentTimeMillis(), sender),
-                    )
-                }
-                PreviewStyle.CUSTOM -> {
-                    val collapsed = customView(context, scene, title, body, artwork, expanded = false, intentFor)
-                    val expanded = customView(context, scene, title, body, artwork, expanded = true, intentFor)
-                    val headsUp = if (scene == PushPreviewScene.PERSISTENT) expanded else customView(
-                        context, scene, title, body, artwork, expanded = true, intentFor, headsUp = true,
-                    )
-                    builder.setCustomContentView(collapsed)
-                        .setCustomBigContentView(expanded)
-                        .setCustomHeadsUpContentView(headsUp)
-                        .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                }
-                PreviewStyle.SYSTEM -> {
-                    val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 48f, context.resources.displayMetrics)
-                        .toInt().coerceAtLeast(1)
-                    ContextCompat.getDrawable(context, artwork)?.let { icon ->
-                        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-                        icon.setBounds(0, 0, size, size)
-                        icon.draw(Canvas(bitmap))
-                        builder.setLargeIcon(bitmap)
-                    }
-                    builder.setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                }
-                PreviewStyle.RECOMMENDED -> error("Preview style must be resolved")
-            }
+            val collapsed = customView(context, scene, title, body, artwork, expanded = false, intentFor)
+            val expanded = customView(context, scene, title, body, artwork, expanded = true, intentFor)
+            val headsUp = if (scene == PushPreviewScene.PERSISTENT) collapsed else customView(
+                context, scene, title, body, artwork, expanded = true, intentFor, headsUp = true,
+            )
+            builder.setCustomContentView(collapsed)
+                .setCustomBigContentView(expanded)
+                .setCustomHeadsUpContentView(headsUp)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
 
             notifications.cancel(TAG, scene.referenceId)
             notifications.notify(TAG, scene.referenceId, builder.build())
@@ -246,19 +202,6 @@ object PushPreview {
         val baseline = center - (textPaint.ascent() + textPaint.descent()) / 2f
         canvas.drawText(context.getString(R.string.string_push2_ram_percent, percent), center, baseline, textPaint)
         return bitmap
-    }
-
-    private fun addShortcut(
-        builder: NotificationCompat.Builder,
-        context: Context,
-        scene: PushPreviewScene,
-        slot: Int,
-        label: Int,
-        destination: PreviewDestination,
-        intentFor: (PreviewDestination) -> Intent,
-    ) {
-        builder.addAction(R.drawable.ic_push2_preview, context.getString(label),
-            click(context, scene, slot, intentFor(destination)))
     }
 
     private fun click(context: Context, scene: PushPreviewScene, slot: Int, intent: Intent): PendingIntent =

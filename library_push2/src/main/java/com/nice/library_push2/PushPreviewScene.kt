@@ -2,13 +2,6 @@ package com.nice.library_push2
 
 import androidx.annotation.StringRes
 
-enum class PreviewStyle(@param:StringRes val label: Int) {
-    RECOMMENDED(R.string.string_push2_default_style),
-    SYSTEM(R.string.string_push2_system),
-    MESSAGING(R.string.string_push2_messaging),
-    CUSTOM(R.string.string_push2_custom),
-}
-
 enum class PreviewDestination {
     CLEAN_UP, BATTERY, SCREENSHOT, NETWORK, RAM, PHOTOS, LARGE_FILES, VIDEO, APPS, NOTIFICATIONS, PREVIEW,
 }
@@ -90,13 +83,4 @@ enum class PushPreviewScene(
         R.string.string_push2_first_video_label, R.string.string_push2_first_video_title, R.string.string_push2_first_video_body),
     SUMMARY(3000, PreviewCategory.SUMMARY, PreviewDestination.NOTIFICATIONS, PreviewAction.VIEW,
         R.string.string_push2_summary_label, R.string.string_push2_summary_title, R.string.string_push2_summary_body),
-    ;
-
-    val suggestedStyle: PreviewStyle
-        get() = when (this) {
-            WIFI_CONNECTED, WIFI_DISCONNECTED, VERSION -> PreviewStyle.MESSAGING
-            PERSISTENT, SUMMARY -> PreviewStyle.CUSTOM
-            else -> PreviewStyle.SYSTEM
-        }
 }
-

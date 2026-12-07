@@ -1,0 +1,82 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nice_push_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/nice_push_calendar_background"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="4dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/nice_push_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/color_FF183153"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/nice_push_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/color_FF59708B"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/nice_push_button_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/nice_push_action_background"
+        android:clipToOutline="true"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/nice_push_button_motion"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_alignStart="@+id/nice_push_button"
+            android:layout_alignTop="@id/nice_push_button"
+            android:layout_alignEnd="@id/nice_push_button"
+            android:layout_alignBottom="@id/nice_push_button"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <TextView
+            android:id="@+id/nice_push_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:maxWidth="112dp"
+            android:minHeight="32dp"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/color_FFFFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/nice_push_close"
+        android:layout_width="30dp"
+        android:layout_height="36dp"
+        android:contentDescription="@string/nice_push_close"
+        android:gravity="center"
+        android:text="@string/string_push_close_symbol"
+        android:textColor="@color/color_FF59708B"
+        android:textSize="16sp"
+        android:visibility="gone" />
+</LinearLayout>

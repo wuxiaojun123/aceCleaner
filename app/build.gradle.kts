@@ -16,10 +16,9 @@ apply(plugin = "stringfog")
 apply(plugin = "com.bytedance.android.aabResGuard")
 apply(from = "signing.gradle")
 
-// Enable the legacy library_push test entry in debug builds with
-// -PenableLegacyPushTest=true (default). Release always excludes the module.
-val enableLegacyPushTest = providers.gradleProperty("enableLegacyPushTest")
-    .orNull?.toBoolean() ?: true
+// Temporarily disable the library_push dependency and its debug test entry.
+// val enableLegacyPushTest = providers.gradleProperty("enableLegacyPushTest")
+//     .orNull?.toBoolean() ?: true
 
 
 extensions.configure<ActivityGuardExtension>("actGuard") {
@@ -198,7 +197,8 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("boolean", "ENABLE_LEGACY_PUSH_TEST", enableLegacyPushTest.toString())
+            // buildConfigField("boolean", "ENABLE_LEGACY_PUSH_TEST", enableLegacyPushTest.toString())
+            buildConfigField("boolean", "ENABLE_LEGACY_PUSH_TEST", "false")
         }
         release {
             buildConfigField("boolean", "ENABLE_LEGACY_PUSH_TEST", "false")
@@ -209,9 +209,9 @@ android {
             )
         }
     }
-    if (enableLegacyPushTest) {
-        sourceSets.getByName("debug").java.srcDir("src/legacyPushTest/java")
-    }
+    // if (enableLegacyPushTest) {
+    //     sourceSets.getByName("debug").java.srcDir("src/legacyPushTest/java")
+    // }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -250,7 +250,7 @@ dependencies {
     implementation(project(":library_ad_sdk"))
     implementation(project(":library_push2"))
     implementation("androidx.work:work-runtime-ktx:2.9.1")
-    if (enableLegacyPushTest) debugImplementation(project(":library_push"))
+    // if (enableLegacyPushTest) debugImplementation(project(":library_push"))
     implementation(project(":library_float"))
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.core:core-ktx:1.13.1")

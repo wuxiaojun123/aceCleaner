@@ -2,26 +2,18 @@
 <resources>
     <string name="string_push2_entry" translatable="false">Preview notification layouts · library_push2</string>
     <string name="string_push2_choose_scene" translatable="false">Choose a notification scene</string>
-    <string name="string_push2_choose_style" translatable="false">Choose a notification style</string>
     <string name="string_push2_ram_percent" translatable="false">%1$d%%</string>
     <string name="string_push2_clear" translatable="false">Clear previews</string>
     <string name="string_push2_posted" translatable="false">Preview sent. Open the notification shade.</string>
     <string name="string_push2_blocked" translatable="false">Notification permission or the preview channel is disabled.</string>
     <string name="string_push2_error" translatable="false">Unable to post the preview.</string>
     <string name="string_push2_permission" translatable="false">Enable notifications to preview system notifications.</string>
-    <string name="string_push2_sender" translatable="false">Push preview</string>
-    <string name="string_push2_recipient" translatable="false">Test device</string>
     <string name="string_push2_removed" translatable="false">Android accepted this preview, but it is no longer in the notification shade. If Phone Clean Fix is blocking AceClean, remove AceClean from its blocked apps to see the system notification.</string>
     <string name="string_push2_listener_settings" translatable="false">Notification access</string>
     <string name="string_push2_notification_settings" translatable="false">Notification settings</string>
     <string name="string_push2_preview_details" translatable="false">%1$s\n%2$s\nAction: %3$s\n\n%4$s</string>
-    <string name="string_push2_custom_details" translatable="false">%1$s\n%2$s</string>
     <string name="string_push2_preview_title" translatable="false">Test · %1$s</string>
     <string name="string_push2_preview_body" translatable="false">Sample data · %1$s</string>
-    <string name="string_push2_default_style" translatable="false">Recommended</string>
-    <string name="string_push2_system" translatable="false">System</string>
-    <string name="string_push2_messaging" translatable="false">Messaging</string>
-    <string name="string_push2_custom" translatable="false">Custom card</string>
     <string name="string_push2_event" translatable="false">Preview · Device events</string>
     <string name="string_push2_polling" translatable="false">Preview · Periodic reminders</string>
     <string name="string_push2_persistent" translatable="false">Preview · Persistent shortcuts</string>
@@ -130,8 +122,8 @@
     <string name="string_nice_push_test_entry" translatable="false">Test configured push · library_push2</string>
     <string name="string_nice_push_test_title" translatable="false">Library Push 2 test notification</string>
     <string name="string_nice_push_test_body" translatable="false">This notification was sent by library_push2.</string>
-    <string name="string_nice_push_test_posted" translatable="false">library_push2 test notification sent. Check the notification shade.</string>
-    <string name="string_nice_push_test_blocked" translatable="false">Allow notifications for AceClean to test library_push2.</string>
+    <string name="string_nice_push_test_posted" translatable="false">library_push2 test push shown.</string>
+    <string name="string_nice_push_test_blocked" translatable="false">Allow AceClean to send notifications or display over other apps to test library_push2.</string>
     <string name="string_nice_push_test_failed" translatable="false">library_push2 could not send the test notification.</string>
     <string name="string_nice_push_test_uninitialized" translatable="false">library_push2 is not initialized.</string>
     <string name="string_nice_push_test_choose_scene" translatable="false">Choose a configured push scene</string>
