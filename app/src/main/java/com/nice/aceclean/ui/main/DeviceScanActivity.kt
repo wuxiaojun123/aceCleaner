@@ -16,6 +16,8 @@ import com.nice.aceclean.databinding.ActivityDeviceScanBinding
 import com.nice.aceclean.ui.adapter.DeviceScanStep
 import com.nice.aceclean.ui.adapter.DeviceScanStepAdapter
 import com.nice.aceclean.ui.base.BaseActivity
+import com.nice.aceclean.ui.onboarding.OnboardingState
+import com.nice.aceclean.ui.onboarding.OnboardingStep
 import com.nice.aceclean.util.DeviceStats
 import com.nice.aceclean.util.EventUtils
 import com.nice.aceclean.util.NetworkSpeedSampler
@@ -39,6 +41,7 @@ class DeviceScanActivity : BaseActivity<ActivityDeviceScanBinding>({ ActivityDev
         stepsView.itemAnimator = null
 
         startButton.setTrackedClickListener(EventUtils.CLICK_DEVICE_SCAN_START) {
+            OnboardingState.set(this, OnboardingStep.COMPLETED)
             markComplete(this)
             startActivity(Intent(this, MainActivity::class.java))
             finish()

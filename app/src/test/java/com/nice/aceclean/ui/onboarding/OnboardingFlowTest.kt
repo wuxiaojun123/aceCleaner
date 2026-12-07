@@ -1,13 +1,32 @@
 package com.nice.aceclean.ui.onboarding
 
+import com.nice.aceclean.ui.main.DeviceScanActivity
+import com.nice.aceclean.ui.main.MainActivity
 import org.junit.Assert.*
 import org.junit.Test
 
 class OnboardingFlowTest {
     @Test fun `each onboarding page has a separate activity destination`() {
         val pages = OnboardingStep.entries.filter { it != OnboardingStep.NOT_STARTED && it != OnboardingStep.COMPLETED }
-        assertEquals(10, pages.size)
+        assertEquals(11, pages.size)
         assertEquals(pages.size, pages.map(OnboardingNavigator::destination).toSet().size)
+    }
+
+    @Test fun `one step takes precedence and the full flow keeps its overlay option`() {
+        val firstStep = OverlayPermissionGuideGate::selectFirstStep
+        assertEquals(OnboardingStep.ONE_STEP_DEVICE_SCAN, firstStep(true, true))
+        assertEquals(OnboardingStep.ONE_STEP_DEVICE_SCAN, firstStep(true, false))
+        assertEquals(OnboardingStep.OVERLAY, firstStep(false, true))
+        assertEquals(OnboardingStep.DEVICE_SCAN, firstStep(false, false))
+    }
+
+    @Test fun `one step resumes on its own page until onboarding is complete`() {
+        for (hot in listOf(false, true)) {
+            val restored = OnboardingStep.ONE_STEP_DEVICE_SCAN.restored(hot)
+            assertEquals(OnboardingStep.ONE_STEP_DEVICE_SCAN, restored)
+            assertEquals(DeviceScanActivity::class.java, OnboardingNavigator.destination(restored))
+        }
+        assertEquals(MainActivity::class.java, OnboardingNavigator.destination(OnboardingStep.COMPLETED))
     }
 
     @Test fun `restoring a new session defaults to device scan until the overlay guide is selected explicitly`() {

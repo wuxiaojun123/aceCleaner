@@ -4,7 +4,7 @@ import android.content.Context
 
 internal enum class OnboardingStep {
     NOT_STARTED, OVERLAY, DEVICE_SCAN, DEVICE_DETAIL, BATTERY_SCAN, BATTERY_DETAIL,
-    BATTERY_CHECK, JUNK_SCAN, JUNK_RESULT, CLEANING, COMPLETE, COMPLETED;
+    BATTERY_CHECK, JUNK_SCAN, JUNK_RESULT, CLEANING, COMPLETE, COMPLETED, ONE_STEP_DEVICE_SCAN;
 
     fun restored(hotStart: Boolean): OnboardingStep = when (this) {
         NOT_STARTED, OVERLAY -> DEVICE_SCAN

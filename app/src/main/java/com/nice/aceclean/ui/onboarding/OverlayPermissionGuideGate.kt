@@ -16,7 +16,8 @@ import kotlin.coroutines.resume
 
 internal object OverlayPermissionGuideGate {
     private const val TAG = "OverlayPermissionGuideGate"
-    private const val SHOW_KEY = "show_overlay_permission_activity"
+    private const val SHOW_OVERLAY_KEY = "show_overlay_permission_activity"
+    private const val SHOW_ONE_STEP_KEY = "show_one_step_devicescan_guide"
     private const val DEFAULT_SHOW = true
     private const val REMOTE_CONFIG_TIMEOUT_MS = 2_000L
     private const val INSTALL_REFERRER_TIMEOUT_MS = 1_500L
@@ -24,32 +25,34 @@ internal object OverlayPermissionGuideGate {
     private val paidMedia = setOf("cpc", "cpm", "cpa", "cpv", "ppc", "display", "retargeting", "ads")
     private val untrackedValues = setOf("", "organic", "(organic)", "direct", "(direct)", "none", "(none)", "(not set)")
 
-    suspend fun shouldShow(context: Context): Boolean {
+    suspend fun firstStep(): OnboardingStep {
         // Temporarily disabled so the Remote Config switch controls the guide for all installs.
-        // if (!isNonOrganic(readInstallReferrer(context))) return false
-        return fetchSwitch()
+        return try {
+            val config = FirebaseRemoteConfig.getInstance()
+            config.setDefaultsAsync(mapOf(SHOW_OVERLAY_KEY to DEFAULT_SHOW, SHOW_ONE_STEP_KEY to DEFAULT_SHOW))
+            val fetch = config.fetchAndActivate()
+            withTimeoutOrNull(REMOTE_CONFIG_TIMEOUT_MS) {
+                suspendCancellableCoroutine<Unit> { continuation ->
+                    fetch.addOnCompleteListener { if (continuation.isActive) continuation.resume(Unit) }
+                }
+            }
+            selectFirstStep(config.guideEnabled(SHOW_ONE_STEP_KEY), config.guideEnabled(SHOW_OVERLAY_KEY))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            LogUtils.w("Could not load the onboarding guide switches", TAG, error)
+            selectFirstStep(DEFAULT_SHOW, DEFAULT_SHOW)
+        }
     }
 
-    private suspend fun fetchSwitch(): Boolean = try {
-        val config = FirebaseRemoteConfig.getInstance()
-        config.setDefaultsAsync(mapOf(SHOW_KEY to DEFAULT_SHOW))
-        val fetch = config.fetchAndActivate()
-        withTimeoutOrNull(REMOTE_CONFIG_TIMEOUT_MS) {
-            suspendCancellableCoroutine<Unit> { continuation ->
-                fetch.addOnCompleteListener { if (continuation.isActive) continuation.resume(Unit) }
-            }
-        }
-        if (config.getValue(SHOW_KEY).source == FirebaseRemoteConfig.VALUE_SOURCE_STATIC) {
-            DEFAULT_SHOW
-        } else {
-            config.getBoolean(SHOW_KEY)
-        }
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        LogUtils.w("Could not load the overlay permission guide switch", TAG, error)
-        DEFAULT_SHOW
+    internal fun selectFirstStep(showOneStep: Boolean, showOverlay: Boolean): OnboardingStep = when {
+        showOneStep -> OnboardingStep.ONE_STEP_DEVICE_SCAN
+        showOverlay -> OnboardingStep.OVERLAY
+        else -> OnboardingStep.DEVICE_SCAN
     }
+
+    private fun FirebaseRemoteConfig.guideEnabled(key: String): Boolean =
+        if (getValue(key).source == FirebaseRemoteConfig.VALUE_SOURCE_STATIC) DEFAULT_SHOW else getBoolean(key)
 
     private suspend fun readInstallReferrer(context: Context): String? = withContext(Dispatchers.IO) {
         val client = InstallReferrerClient.newBuilder(context).build()

@@ -55,24 +55,37 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(
 
     override fun initData() {
         if (isFinishing) return
-        if (OnboardingState.get(this) == OnboardingStep.NOT_STARTED) {
-            lifecycleScope.launch {
-                val showGuide = OverlayPermissionGuideGate.shouldShow(applicationContext)
+        when (OnboardingState.get(this)) {
+            OnboardingStep.ONE_STEP_DEVICE_SCAN -> openOnboardingPage(OnboardingStep.ONE_STEP_DEVICE_SCAN)
+            OnboardingStep.NOT_STARTED -> lifecycleScope.launch {
+                val firstStep = OverlayPermissionGuideGate.firstStep()
                 lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
                 if (isFinishing || isDestroyed) return@launch
-                if (OnboardingState.get(this@SplashActivity) == OnboardingStep.NOT_STARTED) {
-                    if (showGuide) {
-                        startActivity(OnboardingNavigator.intent(this@SplashActivity, OnboardingStep.OVERLAY))
-                        finish()
+                when (OnboardingState.get(this@SplashActivity)) {
+                    OnboardingStep.NOT_STARTED -> {
+                        if (firstStep != OnboardingStep.OVERLAY) {
+                            OnboardingState.set(this@SplashActivity, firstStep)
+                        }
+                        if (firstStep != OnboardingStep.DEVICE_SCAN) {
+                            openOnboardingPage(firstStep)
+                            return@launch
+                        }
+                    }
+                    OnboardingStep.ONE_STEP_DEVICE_SCAN -> {
+                        openOnboardingPage(OnboardingStep.ONE_STEP_DEVICE_SCAN)
                         return@launch
                     }
-                    OnboardingState.set(this@SplashActivity, OnboardingStep.DEVICE_SCAN)
+                    else -> Unit
                 }
                 startSplash()
             }
-        } else {
-            startSplash()
+            else -> startSplash()
         }
+    }
+
+    private fun openOnboardingPage(step: OnboardingStep) {
+        startActivity(OnboardingNavigator.intent(this, step))
+        finish()
     }
 
     private fun startSplash() {
