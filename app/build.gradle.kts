@@ -1,5 +1,6 @@
 import com.bytedance.android.plugin.extensions.AabResGuardExtension
 import com.github.megatronking.stringfog.plugin.StringFogExtension
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import com.kotlin.model.ActivityGuardExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -203,6 +204,9 @@ android {
         release {
             buildConfigField("boolean", "ENABLE_LEGACY_PUSH_TEST", "false")
             isMinifyEnabled = true
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

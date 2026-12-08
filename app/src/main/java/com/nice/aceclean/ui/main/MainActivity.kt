@@ -16,6 +16,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import com.nice.aceclean.R
 import com.nice.aceclean.ad.AppAdManager
 import com.nice.aceclean.ad.HotStartManager
@@ -27,6 +29,7 @@ import com.nice.aceclean.ui.base.BaseActivity
 import com.nice.aceclean.ui.fragment.HomeFragment
 import com.nice.aceclean.util.LogUtils
 import com.nice.library_ad_sdk.AdSdkManager
+import kotlinx.coroutines.launch
 
 class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inflate(it) }, R.layout.activity_main) {
 
@@ -45,10 +48,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationAnalytics.result(granted)
         NotificationPermissionHistory.recordResult(this, granted)
-        if (granted) StickyNotificationService.start(this)
+        if (granted) startStickyNotificationWhenResumed()
     }
     private val notificationSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) StickyNotificationService.start(this)
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) startStickyNotificationWhenResumed()
     }
 
     private val settingsLauncher = registerForActivityResult(
@@ -83,7 +86,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
                 .replace(R.id.main_container, HomeFragment())
                 .commit()
         }
-        startStickyNotification()
+        requestQuickSettingsTileIfNeeded()
     }
 
     private fun restoreNotificationPromptState() {
@@ -106,6 +109,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
 
     override fun onPostResume() {
         super.onPostResume()
+        startStickyNotificationWhenResumed()
         homePromptCheckPending = true
         if (hasWindowFocus()) checkHomeNotificationPrompt()
     }
@@ -181,9 +185,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
         }
     }
 
-    private fun startStickyNotification() {
-        StickyNotificationService.start(this)
-        requestQuickSettingsTileIfNeeded()
+    private fun startStickyNotificationWhenResumed() {
+        lifecycleScope.launch {
+            lifecycle.withResumed {
+                if (!isFinishing && !isDestroyed && !isBackExitPending) {
+                    StickyNotificationService.start(this@MainActivity)
+                }
+            }
+        }
     }
 
     /** Ask the system to add the Quick Settings tile once, without the app's bottom sheet. */

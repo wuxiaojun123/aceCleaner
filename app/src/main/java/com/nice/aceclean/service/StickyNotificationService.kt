@@ -1,6 +1,7 @@
 package com.nice.aceclean.service
 
 import android.Manifest
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -19,6 +20,7 @@ import com.nice.aceclean.R
 import com.nice.aceclean.ui.main.NotificationDestination
 import com.nice.aceclean.ui.main.SplashActivity
 import com.nice.aceclean.util.LocaleHelper
+import com.nice.aceclean.util.LogUtils
 import com.nice.aceclean.util.NetworkSpeedSampler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,12 +39,24 @@ class StickyNotificationService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildNotification(0L))
-        startSpeedUpdates()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (speedUpdateJob?.isActive != true) startSpeedUpdates()
+        if (speedUpdateJob?.isActive == true) return START_STICKY
+
+        val notification = buildNotification(0L)
+        try {
+            startForeground(NOTIFICATION_ID, notification)
+        } catch (error: IllegalStateException) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || error !is ForegroundServiceStartNotAllowedException) {
+                throw error
+            }
+            LogUtils.w("System denied foreground promotion", tag = TAG, throwable = error)
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
+        startSpeedUpdates()
         return START_STICKY
     }
 
@@ -175,6 +189,7 @@ class StickyNotificationService : Service() {
     }
 
     companion object {
+        private const val TAG = "StickyNotification"
         private const val CHANNEL_ID = "sticky_cleaner"
         private const val NOTIFICATION_ID = 1_001
         private const val SPEED_UPDATE_INTERVAL_MS = 5_000L
@@ -187,10 +202,17 @@ class StickyNotificationService : Service() {
         private const val REQUEST_CLEAN_CACHE = 16
 
         fun start(context: Context) {
-            ContextCompat.startForegroundService(
-                context,
-                Intent(context, StickyNotificationService::class.java),
-            )
+            try {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, StickyNotificationService::class.java),
+                )
+            } catch (error: IllegalStateException) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || error !is ForegroundServiceStartNotAllowedException) {
+                    throw error
+                }
+                LogUtils.w("System denied foreground service start", tag = TAG, throwable = error)
+            }
         }
     }
 }
