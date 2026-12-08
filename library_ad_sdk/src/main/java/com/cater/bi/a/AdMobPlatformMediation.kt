@@ -6,10 +6,13 @@ import android.content.Context
 import android.content.pm.PackageManager
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.google.android.ump.FormError
 import com.nice.library_ad_sdk.util.LogUtils
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.thread
 
@@ -23,13 +26,9 @@ object AdMobPlatformMediation : AdPlatformMediation() {
 
     private const val APPLICATION_ID_META = "com.google.android.gms.ads.APPLICATION_ID"
 
-    private val umpState = MutableStateFlow(UmpState.IDLE)
-    @Volatile
-    private var umpErrorMessage: String? = null
+    private var consentAttempt: Deferred<FormError?>? = null
     @Volatile
     private var latestExtras: Map<String, String> = emptyMap()
-    @Volatile
-    private var consentFlowStarted = false
     
     override fun getPlatformType(): String {
         return AdPlatforms.ADMOB
@@ -61,7 +60,9 @@ object AdMobPlatformMediation : AdPlatformMediation() {
             }
         }
 
-        tryStartConsentFlow(context)
+        AdPlatformManager.scope.launch {
+            getOrStartConsentAttempt(context)
+        }
     }
 
     private fun readAppIdFromManifest(context: Context): String {
@@ -80,67 +81,59 @@ object AdMobPlatformMediation : AdPlatformMediation() {
         latestExtras = extras.toMap()
     }
 
-    override suspend fun beforeLoadAd(context: Context): AdErrorC? {
+    override suspend fun beforeLoadAd(context: Context): AdErrorC? = withContext(Dispatchers.Main.immediate) {
         val consentManager = GoogleMobileAdsConsentManager.getInstance(context.applicationContext)
-        tryStartConsentFlow(context)
+        val attempt = getOrStartConsentAttempt(context)
         if (consentManager.canRequestAds) {
-            return null
+            return@withContext null
         }
 
-        val activity = ContextActivityContainer(context).getActivity()
-        if (activity == null && umpState.value == UmpState.IDLE) {
-            return AdErrorC(
+        if (attempt == null) {
+            return@withContext AdErrorC(
                 AdErrorC.ERROR_INTERNAL,
-                "AdMob UMP requires an Activity context before requesting ads"
+                "AdMob UMP requires an active Activity before requesting ads"
             )
         }
 
-        tryStartConsentFlow(context)
-        if (consentManager.canRequestAds) {
-            umpState.value = UmpState.READY
-            return null
-        }
-
-        val state = withTimeoutOrNull(60_000L) {
-            umpState
-                .filter { it == UmpState.READY || it == UmpState.BLOCKED }
-                .first()
-        } ?: return AdErrorC(
+        val completed = withTimeoutOrNull(60_000L) { attempt.join() }
+        if (consentManager.canRequestAds) return@withContext null
+        if (completed == null) return@withContext AdErrorC(
             AdErrorC.ERROR_TIMEOUT,
             "AdMob UMP consent timeout"
         )
 
-        return when (state) {
-            UmpState.READY -> null
-            UmpState.BLOCKED -> AdErrorC(
-                AdErrorC.ERROR_INTERNAL,
-                umpErrorMessage ?: "AdMob UMP consent does not permit ad requests"
-            )
-            else -> AdErrorC(
-                AdErrorC.ERROR_INTERNAL,
-                umpErrorMessage ?: "AdMob UMP consent not granted"
-            )
-        }
+        AdErrorC(
+            AdErrorC.ERROR_INTERNAL,
+            attempt.await()?.message ?: "AdMob UMP consent does not permit ad requests"
+        )
     }
 
-    private fun tryStartConsentFlow(context: Context) {
-        val consentManager = GoogleMobileAdsConsentManager.getInstance(context.applicationContext)
-        val activity = ContextActivityContainer(context).getActivity() ?: return
-        if (consentFlowStarted) {
-            return
-        }
+    // Called on Main. Each caller waits on its own attempt, even if a later request starts a retry.
+    private fun getOrStartConsentAttempt(context: Context): Deferred<FormError?>? {
+        consentAttempt?.let { return it }
+        val activity = ContextActivityContainer(context).getActivity() ?: return null
+        if (activity.isFinishing || activity.isDestroyed) return null
 
-        consentFlowStarted = true
-        umpState.value = UmpState.LOADING
+        val consentManager = GoogleMobileAdsConsentManager.getInstance(context.applicationContext)
+        val attempt = CompletableDeferred<FormError?>()
+        consentAttempt = attempt
         consentManager.testDeviceId = latestExtras["admob_ump_test_device_id"]
         consentManager.gatherConsent(activity) { error ->
-            umpErrorMessage = error?.message
-            umpState.value = if (consentManager.canRequestAds) {
-                UmpState.READY
-            } else {
-                UmpState.BLOCKED
+            val retryOnNextRequest = error?.errorCode == FormError.ErrorCode.INTERNET_ERROR ||
+                error?.errorCode == FormError.ErrorCode.TIME_OUT
+            if (error != null) {
+                LogUtils.w(
+                    tag = "AdMob",
+                    msg = "UMP failed code=${error.errorCode} canRequestAds=${consentManager.canRequestAds} " +
+                        "retryOnNextRequest=$retryOnNextRequest: ${error.message}"
+                )
             }
+            if (retryOnNextRequest) {
+                consentAttempt = null
+            }
+            attempt.complete(error)
         }
+        return attempt
     }
 
     fun isPrivacyOptionsRequired(context: Context): Boolean {

@@ -45,7 +45,7 @@ class JunkCleaningActivity : BaseActivity<ActivityJunkCleaningBinding>(
             binding.titleView.setText(R.string.dup_title)
             binding.messageView.setText(R.string.string_similar_photos_cleaning)
         }
-        AdSdkManager.preloadAsync(applicationContext, AppAdManager.DELETE_SUCCESS)
+        AdSdkManager.preloadAsync(this, AppAdManager.DELETE_SUCCESS)
         // 清理期间防止返回造成用户重复提交同一批文件。
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = Unit

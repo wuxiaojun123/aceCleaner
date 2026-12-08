@@ -63,7 +63,7 @@ class NetworkTestActivity : DeviceToolActivity<ActivityNetworkTestBinding>({ Act
             binding.networkTestStatus.setText(R.string.network_unavailable)
             return
         }
-        AdSdkManager.preloadAsync(applicationContext, AppAdManager.NETWORK_TEST_COMPLETE)
+        AdSdkManager.preloadAsync(this, AppAdManager.NETWORK_TEST_COMPLETE)
         resetResults()
         startLiveSpeedUpdates()
         testJob = lifecycleScope.launch {
@@ -126,7 +126,7 @@ class NetworkTestActivity : DeviceToolActivity<ActivityNetworkTestBinding>({ Act
         if (isBackExitPending) return
         try {
             LogUtils.d("test_ad_attempt placement=${AppAdManager.NETWORK_TEST_COMPLETE}", TAG)
-            val loaded = AdSdkManager.preload(applicationContext, AppAdManager.NETWORK_TEST_COMPLETE)
+            val loaded = AdSdkManager.preload(this, AppAdManager.NETWORK_TEST_COMPLETE)
             if (!loaded) {
                 LogUtils.d("test_ad_finished loaded=false shown=false", TAG)
                 return

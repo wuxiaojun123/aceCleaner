@@ -244,7 +244,7 @@ class DeleteSuccessActivity : BaseActivity<ActivityDeleteSuccessBinding>(
     private suspend fun attemptCompletionAd(trigger: String) {
         try {
             LogUtils.d("ad_attempt trigger=$trigger placement=${AppAdManager.DELETE_SUCCESS}", TAG)
-            val loaded = AdSdkManager.preload(applicationContext, AppAdManager.DELETE_SUCCESS)
+            val loaded = AdSdkManager.preload(this, AppAdManager.DELETE_SUCCESS)
             if (!loaded) {
                 LogUtils.d("ad_finished trigger=$trigger loaded=false shown=false", TAG)
                 return

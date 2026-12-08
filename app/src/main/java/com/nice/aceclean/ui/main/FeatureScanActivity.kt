@@ -37,7 +37,7 @@ class FeatureScanActivity : BaseActivity<ActivityFeatureScanBinding>(
     override fun initViews() {
         disableSystemBack()
         val target = feature ?: return finish()
-        AdSdkManager.preloadAsync(applicationContext, AppAdManager.FEATURE_SCAN_COMPLETE)
+        AdSdkManager.preloadAsync(this, AppAdManager.FEATURE_SCAN_COMPLETE)
         val restored = savedStateRegistry.consumeRestoredStateForKey("feature_scan")
         if (restored?.getBoolean("permission_requested") == true) model.permissionRequested = true
         savedStateRegistry.registerSavedStateProvider("feature_scan") {

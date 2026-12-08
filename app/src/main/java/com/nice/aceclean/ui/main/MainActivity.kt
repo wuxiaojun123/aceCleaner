@@ -77,7 +77,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>({ ActivityMainBinding.inf
         supportFragmentManager.setFragmentResultListener(HomeNotificationPromptDialog.RESULT_KEY, this) { _, _ ->
             enableHomeNotifications()
         }
-        AdSdkManager.preloadAsync(applicationContext, AppAdManager.FEATURE_SCAN_COMPLETE)
+        AdSdkManager.preloadAsync(this, AppAdManager.FEATURE_SCAN_COMPLETE)
         if (supportFragmentManager.findFragmentById(R.id.main_container) == null) {
             supportFragmentManager.beginTransaction()
                 .replace(R.id.main_container, HomeFragment())

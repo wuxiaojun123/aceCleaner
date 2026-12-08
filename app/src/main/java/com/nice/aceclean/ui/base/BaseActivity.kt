@@ -64,7 +64,7 @@ abstract class BaseActivity<B : ViewBinding>(
                 return@launch
             }
             try {
-                AdSdkManager.preload(applicationContext, AppAdManager.FEATURE_BACK)
+                AdSdkManager.preload(this@BaseActivity, AppAdManager.FEATURE_BACK)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
