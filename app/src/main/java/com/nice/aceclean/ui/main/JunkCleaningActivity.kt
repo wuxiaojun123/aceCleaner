@@ -2,6 +2,7 @@ package com.nice.aceclean.ui.main
 
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.os.Build
 import android.provider.MediaStore
 import android.widget.Toast
@@ -34,6 +35,10 @@ class JunkCleaningActivity : BaseActivity<ActivityJunkCleaningBinding>(
     override val navigationBarColorRes = R.color.color_FFFAF9F7
 
     private val photoDeleteLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.data?.hasExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION) == true) {
+            model.onPhotoDeleteConsentFailed(IntentSender.SendIntentException("Unable to launch photo deletion consent"))
+            return@registerForActivityResult
+        }
         val approved = result.resultCode == RESULT_OK
         if (model.onPhotoDeleteConsentResult(approved)) {
             EventUtils.track(if (approved) EventUtils.CLICK_DUPLICATES_CONFIRM_DELETE else EventUtils.CLICK_DUPLICATES_CANCEL_DELETE)
@@ -57,6 +62,9 @@ class JunkCleaningActivity : BaseActivity<ActivityJunkCleaningBinding>(
                     binding.progressView.text = getString(R.string.percentage_value, state.progress)
                     binding.progressBar.progress = state.progress
                     if (state.awaitingPhotoConsent && !navigated) requestPhotoDeletion()
+                    if (state.photoWriteConsent != null && !navigated) {
+                        model.takePhotoWriteConsentRequest()?.let(::launchPhotoConsent)
+                    }
                     if (!navigated && (state.result != null || state.unavailable || state.failed || state.cancelled)) {
                         navigated = true
                         val result = state.result
@@ -93,7 +101,15 @@ class JunkCleaningActivity : BaseActivity<ActivityJunkCleaningBinding>(
         val uris = model.takePhotoDeleteRequest() ?: return
         try {
             val request = MediaStore.createDeleteRequest(contentResolver, uris)
-            photoDeleteLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            launchPhotoConsent(request.intentSender)
+        } catch (error: Exception) {
+            model.onPhotoDeleteConsentFailed(error)
+        }
+    }
+
+    private fun launchPhotoConsent(sender: IntentSender) {
+        try {
+            photoDeleteLauncher.launch(IntentSenderRequest.Builder(sender).build())
         } catch (error: Exception) {
             model.onPhotoDeleteConsentFailed(error)
         }

@@ -1,6 +1,8 @@
 package com.nice.aceclean.cleanup
 
 import android.app.Application
+import android.app.RecoverableSecurityException
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
@@ -14,6 +16,7 @@ import com.nice.aceclean.util.LogUtils
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -35,6 +38,7 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
         val unavailable: Boolean = false,
         val failed: Boolean = false,
         val awaitingPhotoConsent: Boolean = false,
+        val photoWriteConsent: IntentSender? = null,
         val cancelled: Boolean = false,
     )
 
@@ -44,6 +48,7 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
         ?.let { value -> CleaningType.entries.firstOrNull { it.name == value } }
         ?: CleaningType.JUNK
     private val photoConsent = MediaDeleteConsent()
+    private var photoWriteConsentResult: CompletableDeferred<Boolean>? = null
     private val mutableState = MutableStateFlow(State())
     val state = mutableState.asStateFlow()
 
@@ -73,6 +78,10 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
     }
 
     internal fun onPhotoDeleteConsentResult(approved: Boolean): Boolean {
+        photoWriteConsentResult?.let {
+            it.complete(approved)
+            return false // The Android 10 in-app confirmation already records the event.
+        }
         val photos = (session as? CleaningSession.SimilarPhotos)?.items ?: return false
         if (!photoConsent.complete()) return false
         if (!approved) {
@@ -90,9 +99,31 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
     }
 
     internal fun onPhotoDeleteConsentFailed(error: Exception) {
+        photoWriteConsentResult?.let {
+            it.completeExceptionally(error)
+            return
+        }
         if (!photoConsent.complete()) return
         LogUtils.e("Unable to request photo deletion", tag = "JunkCleaning", throwable = error)
         mutableState.value = State(failed = true)
+    }
+
+    internal fun takePhotoWriteConsentRequest(): IntentSender? {
+        val sender = mutableState.value.photoWriteConsent ?: return null
+        mutableState.update { it.copy(photoWriteConsent = null) }
+        return sender
+    }
+
+    private suspend fun awaitPhotoWriteConsent(sender: IntentSender): Boolean = withContext(Dispatchers.Main.immediate) {
+        val result = CompletableDeferred<Boolean>()
+        photoWriteConsentResult = result
+        mutableState.update { it.copy(photoWriteConsent = sender) }
+        try {
+            result.await()
+        } finally {
+            photoWriteConsentResult = null
+            mutableState.update { it.copy(photoWriteConsent = null) }
+        }
     }
 
     private suspend fun deleteLegacyPhotos(
@@ -101,11 +132,14 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
     ): CleanupDeleteResult = withContext(Dispatchers.IO) {
         var deleted = 0
         var bytes = 0L
-        photos.forEachIndexed { index, photo ->
+        for ((index, photo) in photos.withIndex()) {
             currentCoroutineContext().ensureActive()
-            val removed = runCatching {
-                getApplication<Application>().contentResolver.delete(photo.uri, null, null) > 0
-            }.getOrDefault(false)
+            val removed = deleteLegacyPhoto(photo)
+            if (removed == null) {
+                report(photos.size, photos.size, bytes)
+                if (deleted == 0) mutableState.update { it.copy(cancelled = true) }
+                break
+            }
             if (removed) {
                 deleted++
                 bytes += photo.sizeBytes
@@ -114,6 +148,33 @@ class JunkCleaningViewModel(application: Application, savedState: SavedStateHand
         }
         if (deleted > 0) SimilarPhotoScanner.invalidateCache()
         CleanupDeleteResult(deleted, photos.size - deleted, bytes)
+    }
+
+    /** Returns null when the user declines the system authorization. */
+    private suspend fun deleteLegacyPhoto(photo: SimilarPhotoItem): Boolean? {
+        val resolver = getApplication<Application>().contentResolver
+        try {
+            val deletedRows = try {
+                resolver.delete(photo.uri, null, null)
+            } catch (error: SecurityException) {
+                if (Build.VERSION.SDK_INT != Build.VERSION_CODES.Q || error !is RecoverableSecurityException) {
+                    throw error
+                }
+                val intentSender = error.userAction.actionIntent.intentSender
+                if (!awaitPhotoWriteConsent(intentSender)) return null
+                currentCoroutineContext().ensureActive()
+                resolver.delete(photo.uri, null, null)
+            }
+            if (deletedRows == 0) {
+                LogUtils.w("Photo delete removed no rows for id=${photo.id}", tag = "JunkCleaning")
+            }
+            return deletedRows > 0
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            LogUtils.w("Unable to delete photo id=${photo.id}", tag = "JunkCleaning", throwable = error)
+            return false
+        }
     }
 
     private fun startCleaning(delete: suspend ((Int, Int, Long) -> Unit) -> CleanupDeleteResult) {
