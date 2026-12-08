@@ -208,6 +208,7 @@
     <string name="size_10_mb">10MB</string>
     <string name="size_50_mb">50MB</string>
     <string name="size_100_mb">100MB</string>
+    <string name="string_large_file_permission_size_threshold" translatable="false">&gt; %1$s</string>
     <string name="size_500_mb">500MB</string>
     <string name="size_1_gb">1GB</string>
     <string name="one_week">1 week</string>

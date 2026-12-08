@@ -67,6 +67,14 @@
             app:lottie_autoPlay="false"
             app:lottie_loop="true" />
 
+        <com.nice.aceclean.ui.widget.LargeFilePermissionAnimationView
+            android:id="@+id/large_file_permission_animation"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:layout_marginTop="42dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/permission_title"
             android:layout_width="match_parent"

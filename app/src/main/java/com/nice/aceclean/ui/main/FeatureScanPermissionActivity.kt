@@ -1,6 +1,9 @@
 package com.nice.aceclean.ui.main
 
+import android.animation.ValueAnimator
 import android.app.Activity
+import android.os.Build
+import android.provider.Settings
 import android.view.View
 import com.nice.aceclean.R
 import com.nice.aceclean.databinding.FragmentPermissionGateBinding
@@ -31,22 +34,34 @@ class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding
         val isTraffic = target == ScanFeature.NETWORK_TRAFFIC
         val isUsage = target.permission == ScanPermission.USAGE
         binding.permissionImage.visibility = View.GONE
-        binding.permissionAnimation.visibility = View.VISIBLE
-        if (target == ScanFeature.CLEAN_UP) {
-            binding.permissionAnimation.repeatCount = 0
-            binding.permissionAnimation.setFallbackResource(R.drawable.onboarding_image_permission_storage)
+        if (target == ScanFeature.BIG_FILE) {
+            binding.largeFilePermissionAnimation.visibility = View.VISIBLE
+        } else {
+            binding.permissionAnimation.visibility = View.VISIBLE
+            val stillArtwork = when (target) {
+                ScanFeature.CLEAN_UP -> R.drawable.onboarding_image_permission_storage
+                ScanFeature.SCREENSHOT -> R.drawable.screenshot_permission_scan_poster
+                ScanFeature.VIDEO -> R.drawable.video_permission_scan_poster
+                else -> null
+            }
+            if (stillArtwork != null) {
+                binding.permissionAnimation.setFallbackResource(stillArtwork)
+            }
+            if (target == ScanFeature.CLEAN_UP) {
+                binding.permissionAnimation.repeatCount = 0
+            }
+            binding.permissionAnimation.setAnimation(
+                when (target) {
+                    ScanFeature.CLEAN_UP -> R.raw.cleanup_permission_scan
+                    ScanFeature.NOTIFICATIONS -> R.raw.scan_notice
+                    ScanFeature.DUPLICATE_PHOTO -> R.raw.similar_photo_permission
+                    ScanFeature.NETWORK_TRAFFIC -> R.raw.network_traffic_permission
+                    ScanFeature.SCREENSHOT -> R.raw.screenshot_permission
+                    ScanFeature.VIDEO -> R.raw.video_permission
+                    else -> if (isUsage) R.raw.app_manager_permission else R.raw.storage_permission
+                },
+            )
         }
-        binding.permissionAnimation.setAnimation(
-            when (target) {
-                ScanFeature.CLEAN_UP -> R.raw.cleanup_permission_scan
-                ScanFeature.NOTIFICATIONS -> R.raw.scan_notice
-                ScanFeature.DUPLICATE_PHOTO -> R.raw.similar_photo_permission
-                ScanFeature.NETWORK_TRAFFIC -> R.raw.network_traffic_permission
-                ScanFeature.SCREENSHOT -> R.raw.screenshot_permission
-                ScanFeature.VIDEO -> R.raw.video_permission
-                else -> if (isUsage) R.raw.app_manager_permission else R.raw.storage_permission
-            },
-        )
         binding.permissionTitle.setText(
             if (isUsage) {
                 if (isTraffic) R.string.network_traffic_permission_title else if (target == ScanFeature.RAM) R.string.string_ram_allow_usage_access else R.string.app_manager_permission_title
@@ -85,19 +100,35 @@ class FeatureScanPermissionActivity : BaseActivity<FragmentPermissionGateBinding
     override fun onResume() {
         super.onResume()
         if (isBackExitPending) return
-        if (feature?.hasPermission(this) == true) {
+        val target = feature
+        if (target?.hasPermission(this) == true) {
             finishGranted()
             return
         }
         binding.permissionAllow.root.setAnimationEnabled(!isFinishing)
-        val artworkFinished = feature == ScanFeature.CLEAN_UP &&
+        if (target == ScanFeature.BIG_FILE) {
+            if (!isFinishing) binding.largeFilePermissionAnimation.resumeScan()
+            return
+        }
+        val galleryDemo = target == ScanFeature.SCREENSHOT || target == ScanFeature.VIDEO
+        if (galleryDemo && !isFinishing && !galleryMotionEnabled()) {
+            binding.permissionAnimation.cancelAnimation()
+            binding.permissionAnimation.progress = 1f
+            return
+        }
+        val artworkFinished = binding.permissionAnimation.repeatCount == 0 &&
             binding.permissionAnimation.progress >= 1f
         if (!isFinishing && !artworkFinished) {
             binding.permissionAnimation.resumeAnimation()
         }
     }
 
+    private fun galleryMotionEnabled(): Boolean = Settings.Global.getFloat(
+        contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+    ) > 0f && (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())
+
     override fun onPause() {
+        binding.largeFilePermissionAnimation.pauseScan()
         binding.permissionAnimation.pauseAnimation()
         binding.permissionAllow.root.setAnimationEnabled(false)
         super.onPause()
