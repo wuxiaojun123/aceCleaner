@@ -40,6 +40,9 @@ class DeviceScanActivity : BaseActivity<ActivityDeviceScanBinding>({ ActivityDev
         stepsView.adapter = adapter
         stepsView.itemAnimator = null
 
+        binding.privacyPolicy.setOnClickListener {
+            startActivity(Intent(this, PrivacyPolicyActivity::class.java))
+        }
         startButton.setTrackedClickListener(EventUtils.CLICK_DEVICE_SCAN_START) {
             OnboardingState.set(this, OnboardingStep.COMPLETED)
             markComplete(this)

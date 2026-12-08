@@ -101,13 +101,13 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>(
         }
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         binding.settingsVersionValue.text = getString(R.string.version_value, versionName)
-        if (BuildConfig.DEBUG) {
-            binding.settingsPushTestLibrary.visibility = View.VISIBLE
-            binding.settingsPushTestLibrary.setOnClickListener { showPushLibraryTestScenes() }
-            binding.settingsPushPreview.visibility = View.VISIBLE
-            binding.settingsPushPreview.setOnClickListener { showPushPreviewScenes() }
-        }
-        if (BuildConfig.DEBUG && BuildConfig.ENABLE_LEGACY_PUSH_TEST) {
+        if (BuildConfig.BUILD_TYPE != "debug") return
+
+        binding.settingsPushTestLibrary.visibility = View.VISIBLE
+        binding.settingsPushTestLibrary.setOnClickListener { showPushLibraryTestScenes() }
+        binding.settingsPushPreview.visibility = View.VISIBLE
+        binding.settingsPushPreview.setOnClickListener { showPushPreviewScenes() }
+        if (BuildConfig.ENABLE_LEGACY_PUSH_TEST) {
             binding.settingsPushTestLegacy.visibility = View.VISIBLE
             binding.settingsPushTestLegacy.setOnClickListener { showLegacyPushTestScenes() }
         }
